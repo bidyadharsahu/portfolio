@@ -48,21 +48,21 @@ export default function IdentityGlassCard({
       {/* Center person block — Stylized Avatar Portrait + Identity */}
       <div className="relative z-10 py-7 flex flex-col items-center text-center gap-4">
         <div className="relative w-28 h-28 sm:w-[120px] sm:h-[120px] rounded-full p-1 bg-gradient-to-br from-[#f7b8cc] via-[#6b122b] to-[#1a0d14] shadow-[0_0_32px_rgba(247,184,204,0.22)]">
-          <div className="relative w-full h-full rounded-full overflow-hidden bg-[#1a0d14]">
+          <div className="relative w-full h-full rounded-full overflow-hidden bg-[#141117]">
             <Image
-              src="/self.png"
+              src="/bidyadhar-portrait.jpg"
               alt="Bidyadhar Sahu"
               fill
               sizes="120px"
-              className="object-cover object-top scale-[1.06] contrast-[1.08] saturate-[0.72]"
+              className="object-cover object-top scale-[1.06] grayscale contrast-[1.18] brightness-[0.96]"
               priority
             />
-            {/* Wine-obsidian vignette blend so portrait harmonizes seamlessly with dark glass */}
+            {/* Subtle dark obsidian monochrome vignette blend */}
             <div
               className="absolute inset-0 pointer-events-none"
               style={{
                 background:
-                  'radial-gradient(circle at 50% 42%, transparent 42%, rgba(61,10,25,0.58) 85%, rgba(11,10,13,0.85) 100%)',
+                  'radial-gradient(circle at 50% 42%, transparent 48%, rgba(11,10,13,0.48) 84%, rgba(11,10,13,0.82) 100%)',
               }}
             />
           </div>
