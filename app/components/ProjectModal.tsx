@@ -191,6 +191,16 @@ export default function ProjectModal({
                         </a>
                       </>
                     )}
+                    {project.fleetUrl && (
+                      <a
+                        href={project.fleetUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#f7b8cc]/35 text-sm font-medium text-[#f7b8cc] hover:bg-[#f7b8cc]/10 transition-colors"
+                      >
+                        Fleet Console <ArrowUpRight className="w-4 h-4" />
+                      </a>
+                    )}
                     {project.githubUrl && (
                       <a
                         href={project.githubUrl}

@@ -86,6 +86,16 @@ export default function CaseStudyPage({ params }: { params: { slug: string } }) 
                   </a>
                 </>
               )}
+              {project.fleetUrl && (
+                <a
+                  href={project.fleetUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-[var(--pm-border)] text-sm font-medium hover:border-[#f7b8cc] transition-colors"
+                >
+                  Fleet Console <ArrowUpRight className="w-4 h-4" />
+                </a>
+              )}
               {project.githubUrl && (
                 <a
                   href={project.githubUrl}

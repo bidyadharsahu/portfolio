@@ -16,7 +16,7 @@ export const PROFILE = {
   phoneHref: 'tel:+917205211669',
   location: 'Debagarh, Odisha, IN',
   timezone: 'Asia/Kolkata',
-  established: 'EST — 2022',
+  established: 'EST — 2027',
   resumePath: '/BidyadharResume.pdf',
   website: 'https://bidyadharsahu.tech',
   socials: {
@@ -27,8 +27,35 @@ export const PROFILE = {
 
 export const PROJECTS: ProjectItem[] = [
   {
-    id: 'namaste-rides',
+    id: 'mitow',
     index: '01',
+    slug: 'mitow',
+    title: 'MiTow',
+    subtitle: 'Towing & Roadside Assistance Platform',
+    category: 'Cloud & Systems',
+    year: '2026',
+    role: 'Cloud Developer',
+    headline: 'On-demand towing, KYC-verified partners & live fleet dispatch.',
+    impactMetric: 'Live in Hyderabad',
+    summary:
+      'Cloud-powered roadside assistance and towing platform connecting stranded motorists with KYC-verified tow operators via upfront itemised fare locking, live GPS trip sharing, 6-digit arrival verification, MiTow Driver onboarding, and the MiTow Fleet console.',
+    highlights: [
+      'Upfront itemised fare lock with ₹0 due at booking & UPI/card post-job payment',
+      '5-document KYC partner review across flatbed & wheel-lift tow trucks',
+      'Live GPS tracking with family trip share & 6-digit arrival code safety',
+      'Dedicated MiTow Fleet web console (fleet.mitow.in) & driver dispatch tools',
+    ],
+    tech: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Node.js', 'AWS', 'Vercel'],
+    liveUrl: 'https://mitow.in/',
+    fleetUrl: 'https://fleet.mitow.in/',
+    githubUrl: 'https://github.com/webcros/Towing',
+    visualType: 'towing',
+    aspectClass: 'portrait',
+    featured: true,
+  },
+  {
+    id: 'namaste-rides',
+    index: '02',
     slug: 'namaste-rides',
     title: 'Namaste Rides',
     subtitle: 'Mobility & Ride-Hailing Platform',
@@ -54,7 +81,7 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: 'netrik-xr',
-    index: '02',
+    index: '03',
     slug: 'netrikxr',
     title: 'NetrikXR',
     subtitle: 'Browser-Native Augmented Reality',
@@ -80,7 +107,7 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: 'qr-menu',
-    index: '03',
+    index: '04',
     slug: 'qr-code-menu',
     title: 'QR Code Menu',
     subtitle: 'Contactless Hospitality SaaS',
@@ -106,7 +133,7 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: 'chainlink-carpool',
-    index: '04',
+    index: '05',
     slug: 'chainlink-carpool-dapp',
     title: 'Chainlink Carpool',
     subtitle: 'Decentralized Mobility Protocol',
@@ -131,7 +158,7 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: 'secure-zip',
-    index: '05',
+    index: '06',
     slug: 'secure-zip',
     title: 'SecureZip',
     subtitle: 'Lossless Compression & Cloud Vault',
@@ -151,11 +178,11 @@ export const PROJECTS: ProjectItem[] = [
     githubUrl: 'https://github.com/bidyadharsahu/file_compression',
     visualType: 'compression',
     aspectClass: 'portrait',
-    featured: true,
+    featured: false,
   },
   {
     id: 'sih-collab',
-    index: '06',
+    index: '07',
     slug: 'student-collaboration-hub',
     title: 'UniCollab SIH',
     subtitle: 'Smart India Hackathon Platform',
@@ -172,13 +199,14 @@ export const PROJECTS: ProjectItem[] = [
       'NumPy/Python similarity & plagiarism check pipeline',
     ],
     tech: ['AWS', 'React', 'Java', 'Python', 'NumPy', 'Firebase', 'MySQL'],
+    githubUrl: 'https://github.com/bidyadharsahu/mycolab',
     visualType: 'collab',
     aspectClass: 'landscape',
     featured: false,
   },
   {
     id: 'campus-connect',
-    index: '07',
+    index: '08',
     slug: 'campus-connect',
     title: 'Campus Connect',
     subtitle: 'Academic Operations Suite',
@@ -195,13 +223,14 @@ export const PROJECTS: ProjectItem[] = [
       'Searchable faculty directory & office hour sync',
     ],
     tech: ['React', 'Supabase', 'Tailwind CSS', 'Vercel'],
+    githubUrl: 'https://github.com/bidyadharsahu/campusconnects',
     visualType: 'campus',
     aspectClass: 'wide',
     featured: false,
   },
   {
     id: 'my-mobile-clinic',
-    index: '08',
+    index: '09',
     slug: 'my-mobile-clinic',
     title: 'MyMobileClinic',
     subtitle: 'Telehealth & Rx Android Platform',
@@ -218,13 +247,14 @@ export const PROJECTS: ProjectItem[] = [
       'Firebase & AWS backend for medical records',
     ],
     tech: ['Android', 'Java', 'Firebase', 'AWS'],
+    githubUrl: 'https://github.com/bidyadharsahu/myclinic',
     visualType: 'clinic',
     aspectClass: 'square',
     featured: false,
   },
   {
     id: 'task-tracker',
-    index: '09',
+    index: '10',
     slug: 'task-tracker',
     title: 'Sprint Tracker',
     subtitle: 'Deadline Productivity App',
@@ -407,7 +437,7 @@ export const CERTIFICATIONS: CertificationItem[] = [
 
 export const TIMELINE: TimelineEntry[] = [
   {
-    year: '2025 — 2026',
+    year: '2025 — 2027',
     title: 'Independent Product & Cloud Engineer',
     org: 'Bidyadhar.tech',
     summary:
@@ -423,7 +453,7 @@ export const TIMELINE: TimelineEntry[] = [
     tags: ['Solidity', 'Chainlink', 'TypeScript', 'Node.js'],
   },
   {
-    year: '2022 — 2026',
+    year: '2027',
     title: 'Technical Lead — Cloud Computing Club',
     org: 'Debagarh, Odisha, IN',
     summary:

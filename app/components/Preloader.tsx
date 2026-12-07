@@ -164,7 +164,7 @@ export default function Preloader() {
         style={{ opacity: phase === 'grow' ? 0 : 0.75 }}
       >
         <span>AI-CREATIVE STUDIO</span>
-        <span className="text-[#f7b8cc]">EST — 2022 // DEBAGARH, IN</span>
+        <span className="text-[#f7b8cc]">EST — 2027 // DEBAGARH, IN</span>
       </div>
 
       {/* Multi-channel RGB/Pink/Wine kinetic SVG wordmark */}

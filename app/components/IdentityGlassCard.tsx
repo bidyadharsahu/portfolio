@@ -45,29 +45,29 @@ export default function IdentityGlassCard({
         </span>
       </div>
 
-      {/* Center person block — Stylized Avatar Portrait + Identity */}
+      {/* Center person block — Dark-Studio B&W Portrait + Identity */}
       <div className="relative z-10 py-7 flex flex-col items-center text-center gap-4">
-        <div className="relative w-28 h-28 sm:w-[120px] sm:h-[120px] rounded-full p-1 bg-gradient-to-br from-[#f7b8cc] via-[#6b122b] to-[#1a0d14] shadow-[0_0_32px_rgba(247,184,204,0.22)]">
-          <div className="relative w-full h-full rounded-full overflow-hidden bg-[#141117]">
+        <div className="relative w-32 h-32 sm:w-[136px] sm:h-[136px] rounded-full p-[3px] bg-gradient-to-br from-[#f7b8cc]/85 via-[#6b122b] to-[#1a0d14] shadow-[0_0_36px_rgba(247,184,204,0.22)]">
+          <div className="relative w-full h-full rounded-full overflow-hidden bg-[#0e0b10]">
             <Image
-              src="/bidyadhar-portrait.jpg"
+              src="/bidyadhar-portrait-bw.png"
               alt="Bidyadhar Sahu"
               fill
-              sizes="120px"
-              className="object-cover object-top scale-[1.06] grayscale contrast-[1.18] brightness-[0.96]"
+              sizes="140px"
+              className="object-cover object-top scale-[1.04] grayscale contrast-[1.08] brightness-[0.98]"
               priority
             />
-            {/* Subtle dark obsidian monochrome vignette blend */}
+            {/* Seamless obsidian perimeter vignette */}
             <div
               className="absolute inset-0 pointer-events-none"
               style={{
                 background:
-                  'radial-gradient(circle at 50% 42%, transparent 48%, rgba(11,10,13,0.48) 84%, rgba(11,10,13,0.82) 100%)',
+                  'radial-gradient(circle at 50% 44%, transparent 55%, rgba(11,10,13,0.42) 84%, rgba(11,10,13,0.88) 100%)',
               }}
             />
           </div>
           <span
-            className="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-[#f7b8cc] border-[2.5px] border-[#140e16]"
+            className="absolute bottom-1.5 right-1.5 w-4 h-4 rounded-full bg-[#f7b8cc] border-[2.5px] border-[#140e16]"
             title="Available for projects"
           />
         </div>

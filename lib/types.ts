@@ -7,6 +7,7 @@ export type ProjectCategory =
   | 'Mobile';
 
 export type ProjectVisualType =
+  | 'towing'
   | 'mobility'
   | 'webar'
   | 'qrmenu'
@@ -32,6 +33,7 @@ export interface ProjectItem {
   highlights: string[];
   tech: string[];
   liveUrl?: string;
+  fleetUrl?: string;
   githubUrl?: string;
   visualType: ProjectVisualType;
   aspectClass: 'portrait' | 'landscape' | 'wide' | 'square';

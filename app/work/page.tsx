@@ -147,14 +147,24 @@ export default function WorkPage() {
                           Live <ArrowUpRight className="w-3 h-3" />
                         </a>
                       )}
+                      {project.fleetUrl && (
+                        <a
+                          href={project.fleetUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-0.5 hover:text-[#f7b8cc] transition-colors"
+                        >
+                          Fleet <ArrowUpRight className="w-3 h-3" />
+                        </a>
+                      )}
                       {project.githubUrl && (
                         <a
                           href={project.githubUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-0.5 hover:text-[#f7b8cc] transition-colors"
+                          className="inline-flex items-center gap-1 hover:text-[#f7b8cc] transition-colors"
                         >
-                          Code <ArrowUpRight className="w-3 h-3" />
+                          <BrandLogo brandKey="github" className="w-3 h-3" /> GitHub
                         </a>
                       )}
                     </div>

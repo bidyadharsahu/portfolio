@@ -160,7 +160,7 @@ export default function Footer() {
 
         {/* Bottom Legal Row */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] font-mono text-[var(--pm-muted)]">
-          <p>© 2022 – {new Date().getFullYear()} Bidyadhar Sahu. AI-Creative Product Studio.</p>
+          <p>© 2027 Bidyadhar Sahu. AI-Creative Product Studio.</p>
           <button
             type="button"
             onClick={scrollToTop}

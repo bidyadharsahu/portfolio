@@ -145,8 +145,20 @@ export default function Navbar() {
             </a>
           </div>
 
-          {/* Col 4: Playmaker 3-line / Circle-X toggle */}
-          <div className="flex items-center justify-end">
+          {/* Col 4: Quick GitHub icon + Playmaker 3-line / Circle-X toggle */}
+          <div className="flex items-center justify-end gap-4">
+            {!menuOpen && (
+              <a
+                href={PROFILE.socials.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub profile"
+                title="GitHub"
+                className="w-8 h-8 rounded-full border border-current/25 flex items-center justify-center opacity-75 hover:opacity-100 hover:text-[#f7b8cc] hover:border-[#f7b8cc] transition-all"
+              >
+                <BrandLogo brandKey="github" className="w-4 h-4" />
+              </a>
+            )}
             <button
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}

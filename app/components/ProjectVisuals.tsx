@@ -54,6 +54,7 @@ export function ProjectVisualCanvas({
         animate={{ scale: [1, 1.035, 1] }}
         transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
       >
+        {type === 'towing' && <TowingScene />}
         {type === 'mobility' && <MobilityScene />}
         {type === 'webar' && <WebARScene />}
         {type === 'qrmenu' && <QRMenuScene />}
@@ -66,6 +67,100 @@ export function ProjectVisualCanvas({
       </motion.div>
 
       <div className="grain-overlay absolute inset-0 opacity-45" />
+    </div>
+  );
+}
+
+function TowingScene() {
+  return (
+    <div className="relative w-full h-full flex items-center justify-center p-5 sm:p-7">
+      <div className="w-full max-w-[420px] h-full max-h-[270px] rounded-2xl border border-[#f7b8cc]/25 bg-[#0b0a0d]/70 backdrop-blur-xl p-4 flex flex-col justify-between shadow-2xl relative overflow-hidden">
+        <div className="flex items-center justify-between text-[10px] font-mono text-[#918990]">
+          <span className="inline-flex items-center gap-1.5 text-[#faf7f8]">
+            <span className="w-2 h-2 rounded-full bg-[#f7b8cc] animate-pulse" />
+            MITOW DISPATCH • HYD
+          </span>
+          <span className="px-2 py-0.5 rounded-full bg-[#6b122b] text-[#f7b8cc]">
+            KYC VERIFIED
+          </span>
+        </div>
+
+        <svg viewBox="0 0 380 148" className="w-full h-36">
+          <path
+            d="M22 118 C82 118, 128 38, 198 62 C258 82, 294 28, 356 28"
+            fill="none"
+            stroke="rgba(247,184,204,0.22)"
+            strokeWidth="10"
+            strokeLinecap="round"
+          />
+          <motion.path
+            d="M22 118 C82 118, 128 38, 198 62 C258 82, 294 28, 356 28"
+            fill="none"
+            stroke="#f7b8cc"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeDasharray="10 8"
+            animate={{ strokeDashoffset: [0, -72] }}
+            transition={{ duration: 3.2, repeat: Infinity, ease: 'linear' }}
+          />
+          <circle cx="24" cy="118" r="6" fill="#faf7f8" />
+          <circle cx="356" cy="28" r="8" fill="#f7b8cc" />
+          <motion.g
+            animate={{ x: [0, 125, 0], y: [0, -48, 0] }}
+            transition={{ duration: 6.2, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <rect
+              x="76"
+              y="72"
+              width="76"
+              height="24"
+              rx="12"
+              fill="#6b122b"
+              stroke="#f7b8cc"
+              strokeWidth="1.5"
+            />
+            <text
+              x="114"
+              y="88"
+              textAnchor="middle"
+              fill="#faf7f8"
+              fontSize="9.5"
+              fontFamily="monospace"
+            >
+              TOW • GPS
+            </text>
+          </motion.g>
+          <rect
+            x="248"
+            y="96"
+            width="112"
+            height="24"
+            rx="8"
+            fill="rgba(250,247,248,0.06)"
+            stroke="rgba(247,184,204,0.3)"
+          />
+          <text
+            x="304"
+            y="112"
+            textAnchor="middle"
+            fill="#f7b8cc"
+            fontSize="9.5"
+            fontFamily="monospace"
+          >
+            START PIN • 6-DIGIT
+          </text>
+        </svg>
+
+        <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5">
+          <div>
+            <p className="text-[11px] font-medium text-[#faf7f8]">Flatbed &amp; Roadside Help</p>
+            <p className="text-[10px] font-mono text-[#918990]">Upfront fare locked • Fleet sync</p>
+          </div>
+          <span className="px-2.5 py-1 rounded-full bg-[#f7b8cc] text-[#14090e] text-[10px] font-mono font-bold">
+            ₹0 BOOK
+          </span>
+        </div>
+      </div>
     </div>
   );
 }

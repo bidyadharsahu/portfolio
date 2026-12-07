@@ -18,7 +18,6 @@ import {
 import type { ProjectItem } from '@/lib/types';
 import { BrandLogo, BuilderScript, PlaymakerArrow } from './components/TechLogos';
 import { ProjectVisualCanvas } from './components/ProjectVisuals';
-import StudioShowreel from './components/StudioShowreel';
 import ProjectModal from './components/ProjectModal';
 import KineticWordmark from './components/KineticWordmark';
 import PlaymakerIntro from './components/PlaymakerIntro';
@@ -136,7 +135,7 @@ export default function HomePage() {
             <BuilderScript />
           </motion.div>
 
-          {/* EST — 2022 + Crisp CTA strip */}
+          {/* EST — 2027 + Crisp CTA strip */}
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -159,16 +158,23 @@ export default function HomePage() {
                 <span>See Work</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
+              <a
+                href={PROFILE.socials.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cursor-label="GitHub"
+                className="inline-flex items-center gap-2 px-5 h-[46px] rounded-full border border-[var(--pm-border)] bg-[var(--pm-surface)]/80 text-[#faf7f8] text-[14px] font-medium hover:border-[#f7b8cc] hover:text-[#f7b8cc] transition-colors"
+              >
+                <BrandLogo brandKey="github" className="w-4 h-4" />
+                <span>GitHub</span>
+              </a>
             </div>
           </motion.div>
         </div>
       </section>
 
-      {/* 2. SCROLL-SCRUBBED CLIP-PATH STUDIO REEL */}
-      <StudioShowreel />
-
-      {/* 3. PLAYMAKER CHROMATIC SCROLL STATEMENT + BUTCHERY FROSTED GLASS ID CARD */}
-      <section className="py-24 sm:py-32 relative z-10">
+      {/* 2. PLAYMAKER CHROMATIC SCROLL STATEMENT + BUTCHERY FROSTED GLASS ID CARD */}
+      <section className="pt-14 sm:pt-20 pb-24 sm:pb-32 relative z-10">
         <div className="pm-container space-y-20">
           <div className="max-w-5xl">
             <p className="font-mono text-xs text-[var(--pm-muted)] mb-6">Bidyadhar.me</p>
@@ -184,7 +190,7 @@ export default function HomePage() {
                 <PlaymakerArrow className="w-7 h-3" />
               </Link>
               <div className="flex flex-wrap items-center gap-5 text-xs font-mono text-[var(--pm-muted)]">
-                <span className="text-[#f7b8cc]">9+ Shipped Builds</span>
+                <span className="text-[#f7b8cc]">{PROJECTS.length} Shipped Builds</span>
                 <span>•</span>
                 <span>8 Verified Cloud &amp; Sec Certs</span>
                 <span>•</span>
@@ -555,7 +561,47 @@ function ProjectCard({
 
         <div className="flex flex-col items-end gap-2.5 shrink-0 pt-1">
           <PlaymakerArrow className="w-7 h-3 text-[var(--pm-muted)] group-hover:text-[#f7b8cc] group-hover:translate-x-2 transition-all duration-300" />
-          <div className="hidden sm:flex items-center gap-1.5 text-[var(--pm-muted)]">
+          <div
+            className="flex items-center gap-2 text-[var(--pm-muted)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {project.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={`Open ${project.title} live site`}
+                className="inline-flex items-center gap-0.5 font-mono text-[11px] hover:text-[#f7b8cc] transition-colors"
+              >
+                Live <ArrowUpRight className="w-3 h-3" />
+              </a>
+            )}
+            {project.fleetUrl && (
+              <a
+                href={project.fleetUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={`${project.title} fleet console`}
+                className="inline-flex items-center gap-0.5 font-mono text-[11px] hover:text-[#f7b8cc] transition-colors"
+              >
+                Fleet <ArrowUpRight className="w-3 h-3" />
+              </a>
+            )}
+            {project.githubUrl && (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${project.title} GitHub repository`}
+                title="GitHub Repository"
+                className="inline-flex items-center gap-1 font-mono text-[11px] hover:text-[#f7b8cc] transition-colors"
+              >
+                <BrandLogo brandKey="github" className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">GitHub</span>
+              </a>
+            )}
+          </div>
+          <div className="hidden sm:flex items-center gap-1.5 text-[var(--pm-muted)]/75">
             {project.tech.slice(0, 3).map((t) => (
               <BrandLogo key={t} brandKey={t.replace(/\s+/g, '')} className="w-3.5 h-3.5" />
             ))}
