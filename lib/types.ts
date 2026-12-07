@@ -1,126 +1,95 @@
-export interface User {
-  id: string;
-  username: string;
-  role: 'admin' | 'customer';
-  full_name: string;
-  phone: string;
-  email: string;
-  location: string;
-  purpose: string;
-  avatar_url?: string;
-  created_at: string;
-}
+export type ProjectCategory =
+  | 'All'
+  | 'Full-Stack'
+  | 'Web3 & Blockchain'
+  | 'AR & 3D'
+  | 'Cloud & Systems'
+  | 'Mobile';
 
-export interface Project {
+export type ProjectVisualType =
+  | 'mobility'
+  | 'webar'
+  | 'qrmenu'
+  | 'blockchain'
+  | 'compression'
+  | 'collab'
+  | 'campus'
+  | 'clinic'
+  | 'tracker';
+
+export interface ProjectItem {
   id: string;
-  title: string;
+  index: string;
   slug: string;
-  description: string;
-  description_od?: string;
-  description_hi?: string;
-  description_sa?: string;
-  tech_stack: string[];
-  live_url: string;
-  github_url?: string;
-  thumbnail_url: string;
-  iframe_url?: string;
-  category: string;
-  status: 'active' | 'completed' | 'in-progress';
+  title: string;
+  subtitle: string;
+  category: Exclude<ProjectCategory, 'All'>;
+  year: string;
+  role: string;
+  headline: string;
+  impactMetric: string;
+  summary: string;
+  highlights: string[];
+  tech: string[];
+  liveUrl?: string;
+  githubUrl?: string;
+  visualType: ProjectVisualType;
+  aspectClass: 'portrait' | 'landscape' | 'wide' | 'square';
   featured: boolean;
-  created_at: string;
-  updated_at: string;
 }
 
-export interface Customer {
-  id: string;
-  user_id: string;
-  project_id?: string;
-  status: 'lead' | 'active' | 'completed' | 'archived';
-  notes: string;
-  budget?: number;
-  deadline?: string;
-  created_at: string;
-  users?: User;
+export interface CapabilityItem {
+  index: string;
+  title: string;
+  shortDesc: string;
+  tools: string[];
 }
 
-export interface Feedback {
+export interface CertificationItem {
   id: string;
-  user_id?: string;
+  title: string;
+  issuer: string;
+  brandKey: string;
+  date: string;
+  credentialUrl?: string;
+  highlight: string;
+}
+
+export interface TimelineEntry {
+  year: string;
+  title: string;
+  org: string;
+  summary: string;
+  tags: string[];
+}
+
+export interface MeetingSlot {
+  time: string; // e.g. "10:00"
+  label: string; // e.g. "10:00 AM IST"
+  available: boolean;
+}
+
+export interface MeetingBookingPayload {
   name: string;
-  rating: number;
-  website_rating: number;
-  work_rating: number;
-  message: string;
-  created_at: string;
+  email: string;
+  phone?: string;
+  company?: string;
+  meetingType: 'discovery' | 'architecture' | 'kickoff';
+  durationMinutes: number;
+  date: string; // YYYY-MM-DD
+  time: string; // HH:mm (IST)
+  timezone: string;
+  projectFocus: string[];
+  budget?: string;
+  timeline?: string;
+  notes: string;
 }
 
-export interface MeditationClass {
+export interface MeetingBookingRecord extends MeetingBookingPayload {
   id: string;
-  title: string;
-  title_od?: string;
-  title_hi?: string;
-  title_sa?: string;
-  description: string;
-  description_od?: string;
-  description_hi?: string;
-  description_sa?: string;
-  instructor: string;
-  meet_link?: string;
-  scheduled_at: string;
-  duration_minutes: number;
-  max_participants: number;
-  enrolled_count: number;
-  image_url?: string;
-  created_at: string;
-}
-
-export interface Enrollment {
-  id: string;
-  user_id: string;
-  class_id: string;
-  status: 'enrolled' | 'attended' | 'cancelled';
-  created_at: string;
-}
-
-export interface Donation {
-  id: string;
-  user_id?: string;
-  donor_name: string;
-  amount: number;
-  currency: string;
-  message?: string;
-  created_at: string;
-}
-
-export interface CalendarEvent {
-  id: string;
-  title: string;
-  description?: string;
-  event_type: 'meeting' | 'class' | 'livestream' | 'deadline' | 'general';
-  start_time: string;
-  end_time: string;
-  meet_link?: string;
-  created_by: string;
-  is_public: boolean;
-  created_at: string;
-}
-
-export interface Livestream {
-  id: string;
-  title: string;
-  description?: string;
-  stream_url?: string;
-  thumbnail_url?: string;
-  status: 'scheduled' | 'live' | 'ended';
-  scheduled_at?: string;
-  created_at: string;
-}
-
-export interface ChatMessage {
-  id: string;
-  user_id?: string;
-  session_id: string;
-  role: 'user' | 'bot';
-  content: string;
-  created_at: string;
+  createdAt: string;
+  googleCalendarUrl: string;
+  meetUrl: string;
+  whatsappUrl: string;
+  status: 'confirmed';
 }

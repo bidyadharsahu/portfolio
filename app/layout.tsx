@@ -1,29 +1,43 @@
-import type { Metadata } from "next";
-import { Poppins, Playfair_Display } from "next/font/google";
-import "./globals.css";
-import Navbar from "./components/nav/Navbar";
-import Footer from "./components/Footer";
-import { ThemeProvider } from "next-themes";
-import { Analytics } from "@vercel/analytics/react";
-import ChatWidget from "./components/ChatWidget";
-import { Toaster } from "react-hot-toast";
+import type { Metadata } from 'next';
+import { DM_Sans, JetBrains_Mono } from 'next/font/google';
+import { Analytics } from '@vercel/analytics/react';
+import { Toaster } from 'react-hot-toast';
+import './globals.css';
+import Navbar from './components/nav/Navbar';
+import Footer from './components/Footer';
+import SmoothScroll from './components/SmoothScroll';
+import GrainyOrbs from './components/GrainyOrbs';
+import CustomCursor from './components/CustomCursor';
+import Preloader from './components/Preloader';
+import PerimeterChrome from './components/PerimeterChrome';
+import PageTransition from './components/PageTransition';
 
-const poppins = Poppins({ 
-  subsets: ["latin"], 
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-poppins",
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-sans',
 });
 
-const playfair = Playfair_Display({ 
-  subsets: ["latin"], 
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-playfair",
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-mono',
 });
 
 export const metadata: Metadata = {
-  title: "Bidyadhar Sahu | Cloud Developer & Blockchain Enthusiast",
-  description: "Portfolio of Bidyadhar Sahu — Cloud Developer, Blockchain Enthusiast, and Freelancer from Odisha, India. Explore projects, join meditation classes, and more.",
-  keywords: ["Bidyadhar Sahu", "portfolio", "developer", "blockchain", "freelancer", "Odisha", "India", "web3", "AR"],
+  title: 'Bidyadhar Sahu — Full-Technology Handyman & Product Engineer',
+  description:
+    'Bidyadhar Sahu — Full-Stack, Cloud, Blockchain, Mobile & WebAR engineer building fast, high-craft digital products from zero to launch.',
+  keywords: [
+    'Bidyadhar Sahu',
+    'Full-Stack Developer',
+    'Cloud Architect',
+    'Blockchain Developer',
+    'WebAR',
+    'Next.js',
+    'AWS',
+    'Portfolio',
+  ],
 };
 
 export default function RootLayout({
@@ -32,18 +46,34 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme="light">
-      <body className={`${poppins.variable} ${playfair.variable} font-sans transition-colors duration-200`}>
-        <ThemeProvider themes={["light", "dark"]} defaultTheme="light" attribute="data-theme">
-          <Toaster position="top-right" />
-          <div className="min-h-screen flex flex-col">
-            <Navbar />
-            <main className="flex-grow">{children}</main>
-            <Footer />
-            <ChatWidget />
-          </div>
-          <Analytics />
-        </ThemeProvider>
+    <html
+      lang="en"
+      className={`${dmSans.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="font-sans antialiased selection:bg-[#f7b8cc] selection:text-[#14090e]">
+        <SmoothScroll />
+        <Preloader />
+        <PageTransition />
+        <GrainyOrbs />
+        <CustomCursor />
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            style: {
+              background: '#171219',
+              color: '#faf7f8',
+              border: '1px solid rgba(247, 184, 204, 0.28)',
+              fontSize: '13px',
+            },
+          }}
+        />
+        <div className="relative z-10 min-h-screen flex flex-col">
+          <Navbar />
+          <PerimeterChrome />
+          <main className="flex-grow">{children}</main>
+          <Footer />
+        </div>
+        {process.env.NEXT_PUBLIC_VERCEL_ENV && <Analytics />}
       </body>
     </html>
   );

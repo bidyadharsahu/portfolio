@@ -1,69 +1,177 @@
 'use client';
 
 import Link from 'next/link';
-import { Github, Linkedin, Mail, Heart, ArrowUp } from 'lucide-react';
-import { useAppStore } from '@/lib/store';
-import { t } from '@/lib/i18n';
+import { ArrowUp, ArrowUpRight } from 'lucide-react';
+import { PROFILE } from '@/lib/portfolio-data';
+import { BidyadharMonogram, BrandLogo } from './TechLogos';
 
-const Footer = () => {
-  const { locale } = useAppStore();
+const FOOTER_PARTNERS = [
+  { key: 'aws', name: 'AWS' },
+  { key: 'azure', name: 'Microsoft Azure' },
+  { key: 'oracle', name: 'Oracle Cloud' },
+  { key: 'google', name: 'Google' },
+  { key: 'isc2', name: 'ISC2' },
+  { key: 'chainlink', name: 'Chainlink' },
+];
 
+export default function Footer() {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <footer className="bg-neutral text-neutral-content">
-      <div className="animated-border h-1"></div>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
-          <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-xl"><span className="text-primary">Bidyadhar</span>.me</span>
+    <footer className="relative z-10 border-t border-[var(--pm-border)] bg-[var(--pm-bg)] pt-20 pb-12">
+      {/* Playmaker left vertical EST rail */}
+      <div
+        className="hidden xl:block absolute top-20 left-[3.8125vw] [writing-mode:vertical-rl] font-mono text-[11px] font-light tracking-wider text-[var(--pm-muted)] opacity-60"
+        aria-hidden="true"
+      >
+        {PROFILE.established}
+      </div>
+
+      <div className="pm-container">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-16 border-b border-[var(--pm-border)]">
+          {/* Brand + Headline + Big Playmaker Contact Links */}
+          <div className="lg:col-span-6 space-y-6">
+            <div className="flex items-center gap-3">
+              <BidyadharMonogram className="w-8 h-7 text-[var(--pm-text)]" />
+              <span className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--pm-muted)]">
+                Contact Us
+              </span>
             </div>
-            <p className="text-neutral-content/60 text-sm leading-relaxed">{t('footer.bio', locale)}</p>
-            <div className="flex gap-3">
-              <a href="https://github.com/bidyadharsahu" target="_blank" rel="noopener noreferrer" className="btn btn-circle btn-sm btn-ghost hover:bg-primary/20"><Github className="w-4 h-4" /></a>
-              <a href="https://in.linkedin.com/in/bidyadhar-sahu" target="_blank" rel="noopener noreferrer" className="btn btn-circle btn-sm btn-ghost hover:bg-primary/20"><Linkedin className="w-4 h-4" /></a>
-              <a href="mailto:bidyadhar.sahu.cse.2022@nist.edu" className="btn btn-circle btn-sm btn-ghost hover:bg-primary/20"><Mail className="w-4 h-4" /></a>
+
+            <div className="flex flex-col items-start gap-2 pt-1">
+              <a
+                href={`mailto:${PROFILE.email}`}
+                className="pm-underline-link text-2xl sm:text-4xl font-normal tracking-[-0.02em] leading-[1.14] hover:text-[#f7b8cc] transition-colors break-all"
+              >
+                {PROFILE.email}
+              </a>
+              <a
+                href={PROFILE.phoneHref}
+                className="pm-underline-link text-xl sm:text-3xl font-light tracking-[-0.01em] text-[var(--pm-muted)] hover:text-[#f7b8cc] transition-colors"
+              >
+                {PROFILE.phone}
+              </a>
             </div>
           </div>
-          <div>
-            <h4 className="font-semibold text-lg mb-4">{t('footer.quickLinks', locale)}</h4>
-            <ul className="space-y-2">
-              {[{href:'/projects', label:t('nav.projects',locale)},{href:'/about', label:t('nav.about',locale)},{href:'/meditation', label:t('nav.meditation',locale)},{href:'/livestream', label:t('nav.livestream',locale)}].map(link => (
-                <li key={link.href}><Link href={link.href} className="text-neutral-content/60 hover:text-primary transition-colors text-sm">{link.label}</Link></li>
-              ))}
+
+          {/* Navigation Columns (Playmaker footer layout) */}
+          <div className="lg:col-span-2 space-y-4">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--pm-muted)]">
+              Studio
+            </p>
+            <ul className="space-y-2.5 text-sm font-light">
+              <li>
+                <Link href="/" className="pm-underline-link hover:text-[#f7b8cc] transition-colors">
+                  Home
+                </Link>
+              </li>
+              <li>
+                <Link href="/work" className="pm-underline-link hover:text-[#f7b8cc] transition-colors">
+                  Work
+                </Link>
+              </li>
+              <li>
+                <Link href="/about" className="pm-underline-link hover:text-[#f7b8cc] transition-colors">
+                  About
+                </Link>
+              </li>
+              <li>
+                <Link href="/book" className="pm-underline-link hover:text-[#f7b8cc] transition-colors">
+                  Book Call
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="pm-underline-link hover:text-[#f7b8cc] transition-colors">
+                  Contact
+                </Link>
+              </li>
             </ul>
           </div>
-          <div>
-            <h4 className="font-semibold text-lg mb-4">{t('footer.servicesTitle', locale)}</h4>
-            <ul className="space-y-2 text-sm text-neutral-content/60">
-              <li>{t('footer.service.webmobile', locale)}</li>
-              <li>{t('footer.service.blockchain', locale)}</li>
-              <li>{t('footer.service.arvr', locale)}</li>
-              <li>{t('footer.service.cloud', locale)}</li>
-              <li>{t('footer.service.consulting', locale)}</li>
+
+          <div className="lg:col-span-2 space-y-4">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--pm-muted)]">
+              Channels
+            </p>
+            <ul className="space-y-2.5 text-sm font-light">
+              <li>
+                <a
+                  href={PROFILE.socials.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pm-underline-link inline-flex items-center gap-1 hover:text-[#f7b8cc] transition-colors"
+                >
+                  GitHub <ArrowUpRight className="w-3.5 h-3.5 inline" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href={PROFILE.socials.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pm-underline-link inline-flex items-center gap-1 hover:text-[#f7b8cc] transition-colors"
+                >
+                  LinkedIn <ArrowUpRight className="w-3.5 h-3.5 inline" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href={PROFILE.resumePath}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pm-underline-link inline-flex items-center gap-1 hover:text-[#f7b8cc] transition-colors"
+                >
+                  Resume PDF <ArrowUpRight className="w-3.5 h-3.5 inline" />
+                </a>
+              </li>
             </ul>
           </div>
-          <div>
-            <h4 className="font-semibold text-lg mb-4">{t('footer.connect', locale)}</h4>
-            <ul className="space-y-2 text-sm text-neutral-content/60">
-              <li>📍 {t('footer.location', locale)}</li>
-              <li>📧 bidyadhar.sahu.cse.2022@nist.edu</li>
-              <li className="pt-2"><Link href="/donate" className="btn btn-primary btn-sm text-white">{t('nav.donate', locale)}</Link></li>
-            </ul>
+
+          <div className="lg:col-span-2 space-y-4">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--pm-muted)]">
+              Location
+            </p>
+            <address className="not-italic text-sm leading-relaxed font-light text-[var(--pm-muted)]">
+              NIST University Campus,
+              <br />
+              Berhampur, Odisha
+              <br />
+              761008, India
+            </address>
           </div>
         </div>
-        <div className="mt-12 pt-8 border-t border-neutral-content/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-sm text-neutral-content/40 flex items-center gap-1">
-            {t('footer.tagline', locale)} <Heart className="w-3 h-3 text-primary fill-primary" /> &copy; {new Date().getFullYear()} {t('footer.rights', locale)}
+
+        {/* Playmaker Certified Ecosystem Logos Strip */}
+        <div className="py-10 border-b border-[var(--pm-border)] space-y-6">
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--pm-muted)]">
+            Verified Cloud &amp; Web3 Credentials
           </p>
-          <button onClick={scrollToTop} className="btn btn-circle btn-sm btn-ghost"><ArrowUp className="w-4 h-4" /></button>
+          <div className="flex flex-wrap items-center justify-between gap-6">
+            {FOOTER_PARTNERS.map((item) => (
+              <div
+                key={item.key}
+                className="flex items-center gap-2.5 opacity-45 hover:opacity-100 hover:text-[#f7b8cc] transition-all"
+              >
+                <BrandLogo brandKey={item.key} className="w-5 h-5" />
+                <span className="font-mono text-xs tracking-wide">{item.name}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Bottom Legal Row */}
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] font-mono text-[var(--pm-muted)]">
+          <p>© 2022 – {new Date().getFullYear()} Bidyadhar Sahu. Full-Technology Handyman.</p>
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="inline-flex items-center gap-2 uppercase tracking-wider hover:text-[#f7b8cc] transition-colors"
+          >
+            Back to top <ArrowUp className="w-3.5 h-3.5" />
+          </button>
         </div>
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}
