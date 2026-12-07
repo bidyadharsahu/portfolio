@@ -54,7 +54,7 @@ export function ProjectVisualCanvas({
         animate={{ scale: [1, 1.035, 1] }}
         transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
       >
-        {type === 'towing' && <TowingScene />}
+        {type === 'towing' && <TowingScene compact={compact} />}
         {type === 'mobility' && <MobilityScene />}
         {type === 'webar' && <WebARScene />}
         {type === 'qrmenu' && <QRMenuScene />}
@@ -71,94 +71,120 @@ export function ProjectVisualCanvas({
   );
 }
 
-function TowingScene() {
+function TowingScene({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="relative w-full h-full flex items-center justify-center p-5 sm:p-7">
-      <div className="w-full max-w-[420px] h-full max-h-[270px] rounded-2xl border border-[#f7b8cc]/25 bg-[#0b0a0d]/70 backdrop-blur-xl p-4 flex flex-col justify-between shadow-2xl relative overflow-hidden">
-        <div className="flex items-center justify-between text-[10px] font-mono text-[#918990]">
+    <div
+      className={`relative w-full h-full flex items-center justify-center ${
+        compact ? 'px-4 pt-10 pb-3' : 'px-5 pt-12 pb-5 sm:px-6'
+      }`}
+    >
+      {/* Stacked MiTow Radar & Fleet Rescue Console (distinct from Namaste horizontal route) */}
+      <div
+        className={`w-full max-w-[300px] rounded-2xl border border-[#f7b8cc]/25 bg-[#0b0a0d]/72 backdrop-blur-xl flex flex-col items-center justify-between shadow-2xl relative overflow-hidden ${
+          compact ? 'p-3 gap-2' : 'p-4 gap-3'
+        }`}
+      >
+        {/* Top Fleet Live Bar */}
+        <div className="w-full flex items-center justify-between text-[10px] font-mono">
           <span className="inline-flex items-center gap-1.5 text-[#faf7f8]">
-            <span className="w-2 h-2 rounded-full bg-[#f7b8cc] animate-pulse" />
-            MITOW DISPATCH • HYD
+            <span className="w-1.5 h-1.5 rounded-full bg-[#f7b8cc] animate-ping" />
+            RESCUE RADAR
           </span>
-          <span className="px-2 py-0.5 rounded-full bg-[#6b122b] text-[#f7b8cc]">
-            KYC VERIFIED
+          <span className="px-2 py-0.5 rounded-full bg-[#6b122b] text-[#f7b8cc] border border-[#f7b8cc]/25">
+            5 KYC DOCS ✓
           </span>
         </div>
 
-        <svg viewBox="0 0 380 148" className="w-full h-36">
-          <path
-            d="M22 118 C82 118, 128 38, 198 62 C258 82, 294 28, 356 28"
-            fill="none"
-            stroke="rgba(247,184,204,0.22)"
-            strokeWidth="10"
-            strokeLinecap="round"
+        {/* Circular Sweeping Proximity Radar + Center Tow-Hook & Flatbed Vector */}
+        <div
+          className={`relative flex items-center justify-center ${
+            compact ? 'w-20 h-20' : 'w-32 h-32 sm:w-36 sm:h-36'
+          }`}
+        >
+          {/* Outer pulse ring */}
+          <motion.div
+            className="absolute inset-1 rounded-full border border-[#f7b8cc]/30"
+            animate={{ scale: [0.88, 1.08, 0.88], opacity: [0.35, 0.75, 0.35] }}
+            transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
           />
-          <motion.path
-            d="M22 118 C82 118, 128 38, 198 62 C258 82, 294 28, 356 28"
-            fill="none"
-            stroke="#f7b8cc"
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeDasharray="10 8"
-            animate={{ strokeDashoffset: [0, -72] }}
-            transition={{ duration: 3.2, repeat: Infinity, ease: 'linear' }}
-          />
-          <circle cx="24" cy="118" r="6" fill="#faf7f8" />
-          <circle cx="356" cy="28" r="8" fill="#f7b8cc" />
-          <motion.g
-            animate={{ x: [0, 125, 0], y: [0, -48, 0] }}
-            transition={{ duration: 6.2, repeat: Infinity, ease: 'easeInOut' }}
-          >
-            <rect
-              x="76"
-              y="72"
-              width="76"
-              height="24"
-              rx="12"
-              fill="#6b122b"
-              stroke="#f7b8cc"
-              strokeWidth="1.5"
-            />
-            <text
-              x="114"
-              y="88"
-              textAnchor="middle"
-              fill="#faf7f8"
-              fontSize="9.5"
-              fontFamily="monospace"
-            >
-              TOW • GPS
-            </text>
-          </motion.g>
-          <rect
-            x="248"
-            y="96"
-            width="112"
-            height="24"
-            rx="8"
-            fill="rgba(250,247,248,0.06)"
-            stroke="rgba(247,184,204,0.3)"
-          />
-          <text
-            x="304"
-            y="112"
-            textAnchor="middle"
-            fill="#f7b8cc"
-            fontSize="9.5"
-            fontFamily="monospace"
-          >
-            START PIN • 6-DIGIT
-          </text>
-        </svg>
+          <div className="absolute inset-5 rounded-full border border-dashed border-[#f7b8cc]/25" />
 
-        <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5">
-          <div>
-            <p className="text-[11px] font-medium text-[#faf7f8]">Flatbed &amp; Roadside Help</p>
-            <p className="text-[10px] font-mono text-[#918990]">Upfront fare locked • Fleet sync</p>
+          {/* Rotating conic radar beam */}
+          <motion.div
+            className="absolute inset-1 rounded-full"
+            style={{
+              background:
+                'conic-gradient(from 0deg, rgba(247,184,204,0.28) 0deg, rgba(107,18,43,0.18) 48deg, transparent 78deg)',
+            }}
+            animate={{ rotate: 360 }}
+            transition={{ duration: 4.5, repeat: Infinity, ease: 'linear' }}
+          />
+
+          {/* Orbiting KYC Tow Truck Partner Nodes */}
+          <motion.div
+            className="absolute inset-0"
+            animate={{ rotate: -360 }}
+            transition={{ duration: 14, repeat: Infinity, ease: 'linear' }}
+          >
+            {!compact && (
+              <span className="absolute top-2 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-[#f7b8cc] text-[#14090e] font-mono text-[8px] font-bold shadow">
+                TRK-04
+              </span>
+            )}
+            <span className="absolute bottom-3 right-1 w-2 h-2 rounded-full bg-[#f7b8cc] ring-4 ring-[#f7b8cc]/20" />
+            <span className="absolute bottom-5 left-1.5 w-1.5 h-1.5 rounded-full bg-[#faf7f8]/80" />
+          </motion.div>
+
+          {/* Center Tow-Hook Emblem Core */}
+          <div
+            className={`relative z-10 rounded-xl bg-gradient-to-br from-[#6b122b] to-[#280812] border border-[#f7b8cc]/45 flex items-center justify-center shadow-[0_0_24px_rgba(247,184,204,0.25)] ${
+              compact ? 'w-10 h-10' : 'w-14 h-14 rounded-2xl'
+            }`}
+          >
+            <svg
+              viewBox="0 0 32 32"
+              fill="none"
+              className={compact ? 'w-5 h-5 text-[#f7b8cc]' : 'w-7 h-7 text-[#f7b8cc]'}
+            >
+              <path
+                d="M16 4v7.5m0 0c2.2 0 4 1.8 4 4 0 2.8-3.4 4.1-4 6.5-.4 1.6.9 3 2.5 3a3.5 3.5 0 0 0 3.5-3.5"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+              <circle cx="16" cy="4.5" r="2" fill="#faf7f8" />
+              <path d="M7 26.5h18" stroke="rgba(250,247,248,0.45)" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
           </div>
-          <span className="px-2.5 py-1 rounded-full bg-[#f7b8cc] text-[#14090e] text-[10px] font-mono font-bold">
-            ₹0 BOOK
-          </span>
+        </div>
+
+        {/* Service Tags + 6-Digit Start PIN & ₹0 Due */}
+        <div className="w-full space-y-2">
+          {!compact && (
+            <div className="grid grid-cols-3 gap-1.5 text-center font-mono text-[9px] text-[#faf7f8]/80">
+              <span className="py-1 rounded-md bg-white/[0.04] border border-white/10">FLATBED</span>
+              <span className="py-1 rounded-md bg-white/[0.04] border border-white/10">JUMPSTART</span>
+              <span className="py-1 rounded-md bg-white/[0.04] border border-white/10">FUEL/TYRE</span>
+            </div>
+          )}
+
+          <div
+            className={`flex items-center justify-between rounded-xl border border-[#f7b8cc]/25 bg-white/[0.04] ${
+              compact ? 'px-2.5 py-1.5' : 'px-3 py-2'
+            }`}
+          >
+            <div>
+              <p className="text-[9px] font-mono uppercase tracking-wider text-[#918990]">
+                Arrival Code
+              </p>
+              <p className="font-mono text-xs font-semibold tracking-[0.2em] text-[#faf7f8]">
+                482 910
+              </p>
+            </div>
+            <span className="px-2.5 py-1 rounded-full bg-[#f7b8cc] text-[#14090e] text-[10px] font-mono font-bold">
+              ₹0 BOOK
+            </span>
+          </div>
         </div>
       </div>
     </div>
