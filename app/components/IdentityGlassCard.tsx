@@ -34,11 +34,8 @@ export default function IdentityGlassCard({
 
       {/* Top header row (Logo + studio handle) */}
       <div className="relative z-10 flex items-center justify-between gap-3 pb-3.5 border-b border-white/15">
-        <div className="flex items-center gap-2 text-[#faf7f8]">
+        <div className="flex items-center text-[#faf7f8]">
           <BidyadharMonogram className="w-7 h-5" dotColor="#f7b8cc" />
-          <span className="font-mono text-xs font-semibold tracking-tight">
-            BS<sup className="text-[9px] text-[#f7b8cc] ml-0.5">®</sup>
-          </span>
         </div>
         <span className="font-mono text-[11px] tracking-[0.06em] text-[#918990]">
           bidyadhar.me®

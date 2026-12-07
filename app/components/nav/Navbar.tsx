@@ -62,8 +62,6 @@ export default function Navbar() {
     };
   }, [menuOpen]);
 
-  const showMonogram = menuOpen || scrolledPastMark;
-
   return (
     <>
       <header
@@ -76,7 +74,7 @@ export default function Navbar() {
         }`}
       >
         <div className="pm-nav-container grid grid-cols-[1fr_auto] md:grid-cols-[1.15fr_1.15fr_1fr_auto] items-start gap-4">
-          {/* Col 1: Wordmark -> Geometric Flag Monogram on scroll or inside menu */}
+          {/* Col 1: Geometric Flag Monogram Logo */}
           <div className="flex items-center">
             <Link
               href="/"
@@ -84,36 +82,10 @@ export default function Navbar() {
               className="inline-flex items-center gap-2 group relative h-7"
               aria-label="Bidyadhar Sahu home"
             >
-              <AnimatePresence mode="wait" initial={false}>
-                {!showMonogram ? (
-                  <motion.span
-                    key="wordmark"
-                    initial={{ opacity: 0, x: -8 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -8 }}
-                    transition={{ duration: 0.25 }}
-                    className="inline-flex items-center gap-1.5 text-[15px] sm:text-base font-medium tracking-tight whitespace-nowrap"
-                  >
-                    <span>{PROFILE.brandLeft}</span>
-                    <span className="inline-block w-4 h-[1.5px] bg-current opacity-80" />
-                    <span>{PROFILE.brandRight}</span>
-                  </motion.span>
-                ) : (
-                  <motion.span
-                    key="monogram"
-                    initial={{ opacity: 0, x: 8 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: 8 }}
-                    transition={{ duration: 0.25 }}
-                    className="inline-flex items-center"
-                  >
-                    <BidyadharMonogram
-                      className="w-8 h-6"
-                      dotColor={menuOpen ? '#6b122b' : '#f7b8cc'}
-                    />
-                  </motion.span>
-                )}
-              </AnimatePresence>
+              <BidyadharMonogram
+                className="w-8 h-6 transition-transform duration-300 group-hover:scale-105"
+                dotColor={menuOpen ? '#6b122b' : '#f7b8cc'}
+              />
             </Link>
           </div>
 
@@ -145,20 +117,8 @@ export default function Navbar() {
             </a>
           </div>
 
-          {/* Col 4: Quick GitHub icon + Playmaker 3-line / Circle-X toggle */}
-          <div className="flex items-center justify-end gap-4">
-            {!menuOpen && (
-              <a
-                href={PROFILE.socials.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub profile"
-                title="GitHub"
-                className="w-8 h-8 rounded-full border border-current/25 flex items-center justify-center opacity-75 hover:opacity-100 hover:text-[#f7b8cc] hover:border-[#f7b8cc] transition-all"
-              >
-                <BrandLogo brandKey="github" className="w-4 h-4" />
-              </a>
-            )}
+          {/* Col 4: Playmaker 3-line / Circle-X toggle */}
+          <div className="flex items-center justify-end">
             <button
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}

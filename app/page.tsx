@@ -158,16 +158,6 @@ export default function HomePage() {
                 <span>See Work</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
-              <a
-                href={PROFILE.socials.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-cursor-label="GitHub"
-                className="inline-flex items-center gap-2 px-5 h-[46px] rounded-full border border-[var(--pm-border)] bg-[var(--pm-surface)]/80 text-[#faf7f8] text-[14px] font-medium hover:border-[#f7b8cc] hover:text-[#f7b8cc] transition-colors"
-              >
-                <BrandLogo brandKey="github" className="w-4 h-4" />
-                <span>GitHub</span>
-              </a>
             </div>
           </motion.div>
         </div>
