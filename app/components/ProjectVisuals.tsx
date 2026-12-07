@@ -1,9 +1,13 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import type { ProjectVisualType } from '@/lib/types';
 
+/**
+ * Animated internal product & UI scenes ("motion photos") inside frosted glass frames,
+ * styled in Black, Wine, Light Pink, Grey, and Crisp White.
+ */
 export function ProjectVisualCanvas({
   type,
   compact = false,
@@ -11,94 +15,114 @@ export function ProjectVisualCanvas({
   type: ProjectVisualType;
   compact?: boolean;
 }) {
+  const [spot, setSpot] = useState({ x: 50, y: 40 });
+
+  const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setSpot({
+      x: ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100,
+      y: ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100,
+    });
+  };
+
   return (
-    <div className="relative w-full h-full overflow-hidden bg-[#130f15] select-none">
-      {/* Subtle architectural dark wine backdrop & grain */}
+    <div
+      onPointerMove={handleMove}
+      className="relative w-full h-full overflow-hidden bg-[#120c14] select-none"
+    >
+      {/* Dynamic wine-pink radial glass lighting */}
       <div
-        className="absolute inset-0"
+        className="absolute inset-0 transition-opacity duration-500"
         style={{
-          background:
-            'radial-gradient(circle at 75% 22%, rgba(107, 18, 43, 0.48), transparent 56%), radial-gradient(circle at 20% 85%, rgba(247, 184, 204, 0.14), transparent 52%), #110d13',
+          background: `radial-gradient(circle at ${spot.x}% ${spot.y}%, rgba(247, 184, 204, 0.16), transparent 46%), radial-gradient(circle at 78% 22%, rgba(107, 18, 43, 0.52), transparent 58%), #0f0a11`,
         }}
       />
+
+      {/* Architectural grid */}
       <div
         className="absolute inset-0 opacity-20"
         style={{
           backgroundImage:
             'linear-gradient(to right, rgba(247,184,204,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(247,184,204,0.08) 1px, transparent 1px)',
-          backgroundSize: compact ? '28px 28px' : '40px 40px',
+          backgroundSize: compact ? '26px 26px' : '38px 38px',
         }}
       />
 
-      {type === 'mobility' && <MobilityScene />}
-      {type === 'webar' && <WebARScene />}
-      {type === 'qrmenu' && <QRMenuScene />}
-      {type === 'blockchain' && <BlockchainScene />}
-      {type === 'compression' && <CompressionScene />}
-      {type === 'collab' && <CollabScene />}
-      {type === 'campus' && <CampusScene />}
-      {type === 'clinic' && <ClinicScene />}
-      {type === 'tracker' && <TrackerScene />}
+      {/* Gentle Ken Burns ambient zoom motion so every frame feels alive */}
+      <motion.div
+        className="relative w-full h-full"
+        animate={{ scale: [1, 1.035, 1] }}
+        transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
+      >
+        {type === 'mobility' && <MobilityScene />}
+        {type === 'webar' && <WebARScene />}
+        {type === 'qrmenu' && <QRMenuScene />}
+        {type === 'blockchain' && <BlockchainScene />}
+        {type === 'compression' && <CompressionScene />}
+        {type === 'collab' && <CollabScene />}
+        {type === 'campus' && <CampusScene />}
+        {type === 'clinic' && <ClinicScene />}
+        {type === 'tracker' && <TrackerScene />}
+      </motion.div>
+
+      <div className="grain-overlay absolute inset-0 opacity-45" />
     </div>
   );
 }
 
 function MobilityScene() {
   return (
-    <div className="relative w-full h-full flex items-center justify-center p-6">
-      <svg viewBox="0 0 400 320" className="w-full h-full max-w-[380px]">
-        {/* City street vectors */}
-        <path
-          d="M25 260 C95 215, 130 230, 195 165 C255 105, 310 135, 370 65"
-          fill="none"
-          stroke="rgba(247,184,204,0.22)"
-          strokeWidth="12"
-          strokeLinecap="round"
-        />
-        <motion.path
-          d="M25 260 C95 215, 130 230, 195 165 C255 105, 310 135, 370 65"
-          fill="none"
-          stroke="#f7b8cc"
-          strokeWidth="3.5"
-          strokeLinecap="round"
-          strokeDasharray="10 8"
-          animate={{ strokeDashoffset: [0, -72] }}
-          transition={{ duration: 4, repeat: Infinity, ease: 'linear' }}
-        />
-        {/* Origin & destination nodes */}
-        <circle cx="52" cy="244" r="7" fill="#faf7f8" />
-        <circle cx="352" cy="84" r="9" fill="#f7b8cc" />
-        <motion.circle
-          cx="352"
-          cy="84"
-          r="20"
-          fill="none"
-          stroke="#f7b8cc"
-          strokeWidth="1.5"
-          initial={{ scale: 0.8, opacity: 0.8 }}
-          animate={{ scale: [0.8, 1.4], opacity: [0.8, 0] }}
-          transition={{ duration: 2.2, repeat: Infinity }}
-          style={{ transformOrigin: '352px 84px' }}
-        />
-        {/* Live rider marker */}
-        <motion.g
-          animate={{ x: [0, 75, 0], y: [0, -68, 0] }}
-          transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-        >
-          <rect x="148" y="160" width="54" height="24" rx="12" fill="#6b122b" stroke="#f7b8cc" strokeWidth="1.5" />
-          <text x="175" y="176" textAnchor="middle" fill="#faf7f8" fontSize="10" fontFamily="monospace">
-            LIVE
-          </text>
-        </motion.g>
-      </svg>
-      <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between rounded-xl border border-[#f7b8cc]/20 bg-[#0b0a0d]/80 backdrop-blur-md px-4 py-3">
-        <div>
-          <p className="text-[10px] font-mono uppercase tracking-widest text-[#f7b8cc]">Dispatch Engine</p>
-          <p className="text-xs font-medium text-[#faf7f8] mt-0.5">0% Hidden Cut • 24/7 Route Match</p>
+    <div className="relative w-full h-full flex items-center justify-center p-5 sm:p-7">
+      {/* Frosted Glass App Frame */}
+      <div className="w-full max-w-[420px] h-full max-h-[270px] rounded-2xl border border-[#f7b8cc]/20 bg-[#0b0a0d]/65 backdrop-blur-xl p-4 flex flex-col justify-between shadow-2xl relative overflow-hidden">
+        <div className="flex items-center justify-between text-[10px] font-mono text-[#918990]">
+          <span className="inline-flex items-center gap-1.5 text-[#faf7f8]">
+            <span className="w-2 h-2 rounded-full bg-[#f7b8cc] animate-pulse" />
+            NAMASTE DISPATCH
+          </span>
+          <span className="text-[#f7b8cc]">0% DRIVER CUT</span>
         </div>
-        <span className="px-2.5 py-1 rounded-full bg-[#f7b8cc] text-[#14090e] text-[10px] font-mono font-bold">
-          3+ CITIES
-        </span>
+
+        <svg viewBox="0 0 380 150" className="w-full h-36">
+          <path
+            d="M20 128 C90 92, 130 112, 195 72 C255 34, 305 56, 358 22"
+            fill="none"
+            stroke="rgba(247,184,204,0.2)"
+            strokeWidth="10"
+            strokeLinecap="round"
+          />
+          <motion.path
+            d="M20 128 C90 92, 130 112, 195 72 C255 34, 305 56, 358 22"
+            fill="none"
+            stroke="#f7b8cc"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeDasharray="10 8"
+            animate={{ strokeDashoffset: [0, -72] }}
+            transition={{ duration: 3.5, repeat: Infinity, ease: 'linear' }}
+          />
+          <circle cx="24" cy="126" r="6" fill="#faf7f8" />
+          <circle cx="354" cy="24" r="8" fill="#f7b8cc" />
+          <motion.g
+            animate={{ x: [0, 110, 0], y: [0, -52, 0] }}
+            transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <rect x="92" y="84" width="58" height="22" rx="11" fill="#6b122b" stroke="#f7b8cc" strokeWidth="1.5" />
+            <text x="121" y="99" textAnchor="middle" fill="#faf7f8" fontSize="9.5" fontFamily="monospace">
+              LIVE • 3M
+            </text>
+          </motion.g>
+        </svg>
+
+        <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5">
+          <div>
+            <p className="text-[11px] font-medium text-[#faf7f8]">Airport Express • Matched</p>
+            <p className="text-[10px] font-mono text-[#918990]">Live route sync across 3+ cities</p>
+          </div>
+          <span className="px-2.5 py-1 rounded-full bg-[#f7b8cc] text-[#14090e] text-[10px] font-mono font-bold">
+            ₹142
+          </span>
+        </div>
       </div>
     </div>
   );
@@ -107,23 +131,30 @@ function MobilityScene() {
 function WebARScene() {
   return (
     <div className="relative w-full h-full flex items-center justify-center p-6">
-      {/* Camera corner reticles */}
-      <div className="relative w-56 h-56 flex items-center justify-center">
-        <span className="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-[#f7b8cc]" />
-        <span className="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-[#f7b8cc]" />
-        <span className="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-[#f7b8cc]" />
-        <span className="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-[#f7b8cc]" />
+      <div className="relative w-full max-w-[360px] h-64 rounded-2xl border border-[#f7b8cc]/25 bg-[#0b0a0d]/55 backdrop-blur-xl flex items-center justify-center overflow-hidden shadow-2xl">
+        {/* Camera HUD Reticles */}
+        <span className="absolute top-3.5 left-3.5 w-5 h-5 border-t-2 border-l-2 border-[#f7b8cc]" />
+        <span className="absolute top-3.5 right-3.5 w-5 h-5 border-t-2 border-r-2 border-[#f7b8cc]" />
+        <span className="absolute bottom-3.5 left-3.5 w-5 h-5 border-b-2 border-l-2 border-[#f7b8cc]" />
+        <span className="absolute bottom-3.5 right-3.5 w-5 h-5 border-b-2 border-r-2 border-[#f7b8cc]" />
 
-        {/* Animated isometric 3D cube */}
+        {/* Sweeping laser scan beam */}
+        <motion.div
+          className="absolute left-4 right-4 h-[2px] bg-gradient-to-r from-transparent via-[#f7b8cc] to-transparent opacity-70"
+          animate={{ top: ['16%', '84%', '16%'] }}
+          transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+        />
+
+        {/* Rotating 3D isometric AR model */}
         <motion.svg
           viewBox="0 0 180 180"
           className="w-40 h-40"
-          animate={{ rotate: [0, 8, -8, 0], scale: [1, 1.04, 1] }}
+          animate={{ rotate: [0, 10, -10, 0], scale: [1, 1.06, 1] }}
           transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
         >
           <polygon
             points="90,22 148,55 148,123 90,156 32,123 32,55"
-            fill="rgba(107,18,43,0.45)"
+            fill="rgba(107,18,43,0.48)"
             stroke="#f7b8cc"
             strokeWidth="2"
           />
@@ -132,7 +163,7 @@ function WebARScene() {
           <motion.circle
             cx="90"
             cy="88"
-            r="16"
+            r="18"
             fill="none"
             stroke="#f7b8cc"
             strokeWidth="1.5"
@@ -142,11 +173,13 @@ function WebARScene() {
             style={{ transformOrigin: '90px 88px' }}
           />
         </motion.svg>
-      </div>
 
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 rounded-full border border-[#f7b8cc]/25 bg-[#0b0a0d]/85 px-3 py-1 whitespace-nowrap">
-        <span className="w-2 h-2 rounded-full bg-[#f7b8cc] animate-pulse" />
-        <span className="text-[10px] font-mono uppercase tracking-wider text-[#faf7f8]">WEBXR // NO APP NEEDED</span>
+        <div className="absolute bottom-3.5 left-1/2 -translate-x-1/2 flex items-center gap-2 rounded-full border border-[#f7b8cc]/30 bg-[#0b0a0d]/85 px-3 py-1 whitespace-nowrap">
+          <span className="w-2 h-2 rounded-full bg-[#f7b8cc] animate-pulse" />
+          <span className="text-[10px] font-mono uppercase tracking-wider text-[#faf7f8]">
+            WEBXR LOCKED • 60 FPS
+          </span>
+        </div>
       </div>
     </div>
   );
@@ -155,25 +188,33 @@ function WebARScene() {
 function QRMenuScene() {
   return (
     <div className="relative w-full h-full flex items-center justify-center px-6 pt-12 pb-5">
-      <div className="w-full max-w-[360px] rounded-2xl border border-[#f7b8cc]/20 bg-[#171219]/90 p-5 shadow-2xl relative overflow-hidden">
+      <div className="w-full max-w-[380px] rounded-2xl border border-[#f7b8cc]/25 bg-[#150f18]/80 backdrop-blur-xl p-5 shadow-2xl relative overflow-hidden">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#6b122b] flex items-center justify-center text-[#f7b8cc] font-mono text-xs font-bold">
+            <div className="w-9 h-9 rounded-xl bg-[#6b122b] border border-[#f7b8cc]/30 flex items-center justify-center text-[#f7b8cc] font-mono text-xs font-bold">
               T4
             </div>
             <div>
               <p className="text-xs font-semibold text-[#faf7f8]">Table 04 — Live Order</p>
-              <p className="text-[10px] font-mono text-[#8d868c]">Contactless Kitchen Sync</p>
+              <p className="text-[10px] font-mono text-[#918990]">Contactless Kitchen Sync</p>
             </div>
           </div>
-          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#f7b8cc]/15 text-[#f7b8cc]">PWA</span>
+          <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-[#f7b8cc]/15 text-[#f7b8cc]">
+            LIVE PWA
+          </span>
         </div>
 
         <div className="grid grid-cols-[1fr_auto] gap-4 items-center">
           <div className="space-y-2.5">
-            <div className="h-2.5 w-4/5 rounded bg-[#faf7f8]/80" />
-            <div className="h-2 w-3/5 rounded bg-[#8d868c]/45" />
-            <div className="pt-2 flex gap-2">
+            <motion.div
+              animate={{ opacity: [0.65, 1, 0.65] }}
+              transition={{ duration: 2.5, repeat: Infinity }}
+              className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2"
+            >
+              <p className="text-[11px] font-medium text-[#faf7f8]">Truffle Pasta × 2</p>
+              <p className="text-[10px] font-mono text-[#f7b8cc]">Preparing in Kitchen</p>
+            </motion.div>
+            <div className="flex gap-2">
               <span className="px-2.5 py-1 rounded-full bg-[#f7b8cc] text-[#14090e] text-[10px] font-semibold">
                 Order Sent ✓
               </span>
@@ -183,8 +224,7 @@ function QRMenuScene() {
             </div>
           </div>
 
-          {/* Crisp minimal QR vector + scan beam */}
-          <div className="relative w-20 h-20 rounded-xl bg-[#faf7f8] p-2">
+          <div className="relative w-20 h-20 rounded-xl bg-[#faf7f8] p-2 shrink-0">
             <svg viewBox="0 0 24 24" fill="#14090e" className="w-full h-full">
               <rect x="2" y="2" width="7" height="7" rx="1" />
               <rect x="3.5" y="3.5" width="4" height="4" fill="#faf7f8" />
@@ -215,65 +255,74 @@ function QRMenuScene() {
 function BlockchainScene() {
   return (
     <div className="relative w-full h-full flex items-center justify-center p-6">
-      <svg viewBox="0 0 360 280" className="w-full h-full max-w-[340px]">
-        <line x1="90" y1="80" x2="270" y2="80" stroke="rgba(247,184,204,0.28)" strokeWidth="2" />
-        <line x1="90" y1="80" x2="180" y2="210" stroke="rgba(247,184,204,0.28)" strokeWidth="2" />
-        <line x1="270" y1="80" x2="180" y2="210" stroke="rgba(247,184,204,0.28)" strokeWidth="2" />
+      <div className="w-full max-w-[380px] rounded-2xl border border-[#f7b8cc]/20 bg-[#0b0a0d]/65 backdrop-blur-xl p-4 space-y-2 shadow-2xl">
+        <div className="flex items-center justify-between text-[10px] font-mono text-[#918990]">
+          <span className="text-[#f7b8cc]">SOLIDITY // CHAINLINK ORACLE</span>
+          <span>VERIFIED TX</span>
+        </div>
 
-        <motion.circle
-          cx={90}
-          cy={80}
-          r="5"
-          fill="#f7b8cc"
-          initial={{ cx: 90, cy: 80 }}
-          animate={{ cx: [90, 270, 180, 90], cy: [80, 80, 210, 80] }}
-          transition={{ duration: 5.5, repeat: Infinity, ease: 'linear' }}
-        />
+        <svg viewBox="0 0 360 200" className="w-full h-44">
+          <line x1="85" y1="60" x2="275" y2="60" stroke="rgba(247,184,204,0.28)" strokeWidth="2" />
+          <line x1="85" y1="60" x2="180" y2="155" stroke="rgba(247,184,204,0.28)" strokeWidth="2" />
+          <line x1="275" y1="60" x2="180" y2="155" stroke="rgba(247,184,204,0.28)" strokeWidth="2" />
 
-        {[
-          { cx: 90, cy: 80, label: 'RIDER' },
-          { cx: 270, cy: 80, label: 'ORACLE' },
-          { cx: 180, cy: 210, label: 'ESCROW' },
-        ].map((n) => (
-          <g key={n.label}>
-            <polygon
-              points={`${n.cx},${n.cy - 30} ${n.cx + 26},${n.cy - 15} ${n.cx + 26},${n.cy + 15} ${n.cx},${n.cy + 30} ${n.cx - 26},${n.cy + 15} ${n.cx - 26},${n.cy - 15}`}
-              fill="#420a1a"
-              stroke="#f7b8cc"
-              strokeWidth="2"
-            />
-            <text x={n.cx} y={n.cy + 4} textAnchor="middle" fill="#faf7f8" fontSize="9.5" fontFamily="monospace">
-              {n.label}
-            </text>
-          </g>
-        ))}
-      </svg>
+          <motion.circle
+            cx={85}
+            cy={60}
+            r="5.5"
+            fill="#f7b8cc"
+            initial={{ cx: 85, cy: 60 }}
+            animate={{ cx: [85, 275, 180, 85], cy: [60, 60, 155, 60] }}
+            transition={{ duration: 5.5, repeat: Infinity, ease: 'linear' }}
+          />
+
+          {[
+            { cx: 85, cy: 60, label: 'RIDER' },
+            { cx: 275, cy: 60, label: 'ORACLE' },
+            { cx: 180, cy: 155, label: 'ESCROW' },
+          ].map((n) => (
+            <g key={n.label}>
+              <polygon
+                points={`${n.cx},${n.cy - 28} ${n.cx + 24},${n.cy - 14} ${n.cx + 24},${n.cy + 14} ${n.cx},${n.cy + 28} ${n.cx - 24},${n.cy + 14} ${n.cx - 24},${n.cy - 14}`}
+                fill="#420a1a"
+                stroke="#f7b8cc"
+                strokeWidth="2"
+              />
+              <text x={n.cx} y={n.cy + 4} textAnchor="middle" fill="#faf7f8" fontSize="9.5" fontFamily="monospace">
+                {n.label}
+              </text>
+            </g>
+          ))}
+        </svg>
+      </div>
     </div>
   );
 }
 
 function CompressionScene() {
   return (
-    <div className="relative w-full h-full flex flex-col justify-center p-7 gap-5">
-      <div className="flex items-center justify-between text-xs font-mono">
-        <span className="text-[#8d868c]">RAW PDF PAYLOAD</span>
-        <span className="text-[#faf7f8]">18.4 MB</span>
-      </div>
-      <div className="h-4 w-full rounded-full bg-[#faf7f8]/10 overflow-hidden p-0.5">
-        <div className="h-full w-full rounded-full bg-[#8d868c]/40" />
-      </div>
+    <div className="relative w-full h-full flex items-center justify-center p-6">
+      <div className="w-full max-w-[360px] rounded-2xl border border-[#f7b8cc]/25 bg-[#0b0a0d]/70 backdrop-blur-xl p-6 space-y-4 shadow-2xl">
+        <div className="flex items-center justify-between text-xs font-mono">
+          <span className="text-[#918990]">RAW PDF PAYLOAD</span>
+          <span className="text-[#faf7f8]">18.4 MB</span>
+        </div>
+        <div className="h-3.5 w-full rounded-full bg-[#faf7f8]/10 overflow-hidden p-0.5">
+          <div className="h-full w-full rounded-full bg-[#918990]/40" />
+        </div>
 
-      <div className="flex items-center justify-between text-xs font-mono pt-2">
-        <span className="text-[#f7b8cc]">HUFFMAN + RLE</span>
-        <span className="text-[#f7b8cc] font-bold">11.0 MB (-40%)</span>
-      </div>
-      <div className="h-4 w-full rounded-full bg-[#faf7f8]/10 overflow-hidden p-0.5">
-        <motion.div
-          className="h-full rounded-full bg-gradient-to-r from-[#6b122b] to-[#f7b8cc]"
-          initial={{ width: '95%' }}
-          animate={{ width: ['95%', '60%', '60%', '95%'] }}
-          transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-        />
+        <div className="flex items-center justify-between text-xs font-mono pt-1">
+          <span className="text-[#f7b8cc]">HUFFMAN + RLE</span>
+          <span className="text-[#f7b8cc] font-bold">11.0 MB (-40%)</span>
+        </div>
+        <div className="h-3.5 w-full rounded-full bg-[#faf7f8]/10 overflow-hidden p-0.5">
+          <motion.div
+            className="h-full rounded-full bg-gradient-to-r from-[#6b122b] to-[#f7b8cc]"
+            initial={{ width: '95%' }}
+            animate={{ width: ['95%', '60%', '60%', '95%'] }}
+            transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+          />
+        </div>
       </div>
     </div>
   );
@@ -282,19 +331,19 @@ function CompressionScene() {
 function CollabScene() {
   return (
     <div className="relative w-full h-full flex items-center justify-center p-6">
-      <div className="w-full max-w-[330px] rounded-2xl border border-[#f7b8cc]/20 bg-[#171219]/90 p-5 space-y-3">
+      <div className="w-full max-w-[340px] rounded-2xl border border-[#f7b8cc]/25 bg-[#150f18]/85 backdrop-blur-xl p-5 space-y-3 shadow-2xl">
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-mono text-[#f7b8cc]">SIH // AI + PLAGIARISM CHECK</span>
           <span className="text-[10px] font-mono text-[#faf7f8]">99.4% ORIGINAL</span>
         </div>
         <div className="flex gap-2">
           {['AWS', 'Python', 'React', 'MySQL'].map((t) => (
-            <span key={t} className="px-2 py-1 rounded bg-[#6b122b]/60 text-[10px] font-mono text-[#faf7f8]">
+            <span key={t} className="px-2.5 py-1 rounded bg-[#6b122b]/65 text-[10px] font-mono text-[#faf7f8]">
               {t}
             </span>
           ))}
         </div>
-        <div className="h-1.5 w-full rounded bg-white/10 overflow-hidden">
+        <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden">
           <motion.div
             className="h-full bg-[#f7b8cc]"
             animate={{ width: ['35%', '99%', '35%'] }}
@@ -309,15 +358,19 @@ function CollabScene() {
 function CampusScene() {
   return (
     <div className="relative w-full h-full flex items-center justify-center p-6">
-      <div className="grid grid-cols-2 gap-3 w-full max-w-[320px]">
-        <div className="rounded-xl border border-[#f7b8cc]/20 bg-[#171219]/90 p-4">
-          <p className="text-[10px] font-mono text-[#8d868c]">SGPA ENGINE</p>
+      <div className="grid grid-cols-2 gap-3 w-full max-w-[330px]">
+        <div className="rounded-2xl border border-[#f7b8cc]/25 bg-[#150f18]/85 backdrop-blur-xl p-4 shadow-xl">
+          <p className="text-[10px] font-mono text-[#918990]">SGPA ENGINE</p>
           <p className="text-2xl font-bold text-[#f7b8cc] mt-1">8.94</p>
         </div>
-        <div className="rounded-xl border border-[#f7b8cc]/20 bg-[#6b122b]/45 p-4">
+        <motion.div
+          animate={{ y: [0, -4, 0] }}
+          transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+          className="rounded-2xl border border-[#f7b8cc]/30 bg-[#6b122b]/55 backdrop-blur-xl p-4 shadow-xl"
+        >
           <p className="text-[10px] font-mono text-[#f7b8cc]">EXAM ALERT</p>
-          <p className="text-xs font-medium text-[#faf7f8] mt-1.5">Live Timetable Updated</p>
-        </div>
+          <p className="text-xs font-medium text-[#faf7f8] mt-1.5">Live Timetable Synced</p>
+        </motion.div>
       </div>
     </div>
   );
@@ -326,19 +379,21 @@ function CampusScene() {
 function ClinicScene() {
   return (
     <div className="relative w-full h-full flex items-center justify-center p-6">
-      <svg viewBox="0 0 280 120" className="w-full max-w-[260px]">
-        <motion.path
-          d="M10 60 H70 L90 25 L115 95 L138 40 L155 60 H270"
-          fill="none"
-          stroke="#f7b8cc"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeDasharray="320"
-          animate={{ strokeDashoffset: [320, 0] }}
-          transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-        />
-      </svg>
+      <div className="w-full max-w-[300px] rounded-2xl border border-[#f7b8cc]/25 bg-[#0b0a0d]/70 backdrop-blur-xl p-5 shadow-2xl">
+        <svg viewBox="0 0 280 110" className="w-full">
+          <motion.path
+            d="M10 55 H70 L90 22 L115 90 L138 35 L155 55 H270"
+            fill="none"
+            stroke="#f7b8cc"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeDasharray="320"
+            animate={{ strokeDashoffset: [320, 0] }}
+            transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+          />
+        </svg>
+      </div>
     </div>
   );
 }
@@ -346,11 +401,11 @@ function ClinicScene() {
 function TrackerScene() {
   return (
     <div className="relative w-full h-full flex items-center justify-center p-6">
-      <div className="w-full max-w-[280px] space-y-2.5">
+      <div className="w-full max-w-[290px] space-y-2.5">
         {['Deploy Supabase Auth', 'Audit API Latency', 'Ship v2 Release'].map((task, i) => (
           <motion.div
             key={task}
-            className="flex items-center justify-between rounded-xl border border-[#f7b8cc]/15 bg-[#171219]/90 px-4 py-2.5"
+            className="flex items-center justify-between rounded-xl border border-[#f7b8cc]/20 bg-[#150f18]/85 backdrop-blur-xl px-4 py-2.5 shadow-lg"
             animate={{ opacity: [0.65, 1, 0.65] }}
             transition={{ duration: 3, delay: i * 0.5, repeat: Infinity }}
           >

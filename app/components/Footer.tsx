@@ -133,11 +133,9 @@ export default function Footer() {
               Location
             </p>
             <address className="not-italic text-sm leading-relaxed font-light text-[var(--pm-muted)]">
-              NIST University Campus,
+              {PROFILE.location}
               <br />
-              Berhampur, Odisha
-              <br />
-              761008, India
+              Remote Worldwide
             </address>
           </div>
         </div>
@@ -162,7 +160,7 @@ export default function Footer() {
 
         {/* Bottom Legal Row */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] font-mono text-[var(--pm-muted)]">
-          <p>© 2022 – {new Date().getFullYear()} Bidyadhar Sahu. Full-Technology Handyman.</p>
+          <p>© 2022 – {new Date().getFullYear()} Bidyadhar Sahu. AI-Creative Product Studio.</p>
           <button
             type="button"
             onClick={scrollToTop}

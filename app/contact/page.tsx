@@ -108,8 +108,8 @@ export default function ContactBriefPage() {
               <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--pm-muted)] mb-1.5">
                 Base
               </p>
-              <p className="font-medium">NIST University Campus</p>
-              <p className="text-[var(--pm-muted)]">Berhampur, Odisha, India</p>
+              <p className="font-medium">{PROFILE.location}</p>
+              <p className="text-[var(--pm-muted)]">Remote Worldwide</p>
             </div>
             <div>
               <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--pm-muted)] mb-1.5">

@@ -22,6 +22,7 @@ import StudioShowreel from './components/StudioShowreel';
 import ProjectModal from './components/ProjectModal';
 import KineticWordmark from './components/KineticWordmark';
 import PlaymakerIntro from './components/PlaymakerIntro';
+import IdentityGlassCard from './components/IdentityGlassCard';
 
 export default function HomePage() {
   const pageRef = useRef<HTMLDivElement>(null);
@@ -114,14 +115,16 @@ export default function HomePage() {
   return (
     <div ref={pageRef} className="relative overflow-x-clip">
       {/* 1. PLAYMAKER MONUMENTAL KINETIC HERO */}
-      <section className="relative pt-28 sm:pt-36 pb-8 sm:pb-12">
+      <section className="relative pt-32 sm:pt-40 pb-8 sm:pb-12">
         <div className="pm-container flex flex-col items-center text-center">
           <h1 className="sr-only">
-            Bidyadhar Sahu — Full-Stack, Cloud, Blockchain &amp; WebAR Engineer
+            Bidyadhar Sahu — AI-Creative, Full-Stack, Cloud, Blockchain &amp; WebAR Engineer
           </h1>
 
-          {/* Pointer-reactive multi-channel SVG wordmark */}
-          <KineticWordmark />
+          {/* Pointer-reactive multi-channel SVG wordmark (scaled like Playmaker) */}
+          <div className="w-full max-w-[82vw] sm:max-w-[74vw] lg:max-w-[68vw] mx-auto">
+            <KineticWordmark />
+          </div>
 
           {/* Geometric stamp lockup */}
           <motion.div
@@ -164,28 +167,35 @@ export default function HomePage() {
       {/* 2. SCROLL-SCRUBBED CLIP-PATH STUDIO REEL */}
       <StudioShowreel />
 
-      {/* 3. PLAYMAKER CHROMATIC SCROLL STATEMENT */}
+      {/* 3. PLAYMAKER CHROMATIC SCROLL STATEMENT + BUTCHERY FROSTED GLASS ID CARD */}
       <section className="py-24 sm:py-32 relative z-10">
-        <div className="pm-container max-w-6xl">
-          <p className="font-mono text-xs text-[var(--pm-muted)] mb-6">Bidyadhar.tech</p>
+        <div className="pm-container space-y-20">
+          <div className="max-w-5xl">
+            <p className="font-mono text-xs text-[var(--pm-muted)] mb-6">Bidyadhar.me</p>
 
-          <PlaymakerIntro
-            text="Your full-technology handyman. I architect cloud backends, ship Web3 systems, and craft interactive apps built to convert."
-            className="text-3xl sm:text-5xl lg:text-[3.4rem] font-normal leading-[1.12] tracking-[-0.025em]"
-          />
+            <PlaymakerIntro
+              text="AI-creative engineering from prompt to production. I architect cloud backends, ship Web3 systems, and craft interactive apps built to convert."
+              className="text-3xl sm:text-5xl lg:text-[3.4rem] font-normal leading-[1.12] tracking-[-0.025em]"
+            />
 
-          <div className="mt-12 flex flex-wrap items-center gap-6">
-            <Link href="/about" className="pm-outline-btn">
-              <span>About &amp; Credentials</span>
-              <PlaymakerArrow className="w-7 h-3" />
-            </Link>
-            <div className="flex flex-wrap items-center gap-5 text-xs font-mono text-[var(--pm-muted)]">
-              <span className="text-[#f7b8cc]">9+ Shipped Builds</span>
-              <span>•</span>
-              <span>8 Verified Cloud &amp; Sec Certs</span>
-              <span>•</span>
-              <span>300+ DSA Solved</span>
+            <div className="mt-12 flex flex-wrap items-center gap-6">
+              <Link href="/about" className="pm-outline-btn">
+                <span>About &amp; Credentials</span>
+                <PlaymakerArrow className="w-7 h-3" />
+              </Link>
+              <div className="flex flex-wrap items-center gap-5 text-xs font-mono text-[var(--pm-muted)]">
+                <span className="text-[#f7b8cc]">9+ Shipped Builds</span>
+                <span>•</span>
+                <span>8 Verified Cloud &amp; Sec Certs</span>
+                <span>•</span>
+                <span>300+ DSA Solved</span>
+              </div>
             </div>
+          </div>
+
+          {/* Centered The Butchery Studio-style Frosted Glass ID Card with Photo */}
+          <div className="pt-4">
+            <IdentityGlassCard actionHref="/about" actionLabel="View Profile" />
           </div>
         </div>
       </section>
@@ -340,7 +350,7 @@ export default function HomePage() {
           </div>
 
           {/* Dynamic hover preview strip */}
-          <div className="rounded-2xl border border-[var(--pm-border)] bg-[var(--pm-surface)] p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="tbs-glass rounded-2xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-1.5">
               <span className="font-mono text-xs text-[#f7b8cc]">
                 {`${hoveredCapability.index} // ${hoveredCapability.title}`}
@@ -389,10 +399,10 @@ export default function HomePage() {
             {PROCESS_STEPS.map((item) => (
               <div
                 key={item.step}
-                className="rounded-2xl border border-[var(--pm-border)] bg-[var(--pm-surface)] p-7 space-y-5 hover:border-[#f7b8cc]/45 transition-colors"
+                className="tbs-glass rounded-2xl p-7 space-y-4 hover:border-[#f7b8cc]/45 transition-colors"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs text-[#f7b8cc]">{`// STEP ${item.step}`}</span>
+                  <span className="w-2 h-2 rounded-full bg-[#f7b8cc]" />
                   <CheckCircle2 className="w-4 h-4 text-[#f7b8cc]" />
                 </div>
                 <h3 className="text-2xl font-normal tracking-tight">{item.title}</h3>
@@ -417,20 +427,20 @@ export default function HomePage() {
           </div>
 
           <div className="pm-halfspace-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {highlightCerts.map((cert, idx) => (
+            {highlightCerts.map((cert) => (
               <a
                 key={cert.id}
                 href={cert.credentialUrl || '/about#certifications'}
                 target={cert.credentialUrl ? '_blank' : undefined}
                 rel={cert.credentialUrl ? 'noopener noreferrer' : undefined}
                 data-cursor-label="Verify"
-                className="pm-halfspace-card group rounded-2xl border border-[var(--pm-border)] bg-[var(--pm-surface)] p-6 aspect-[249/285] flex flex-col justify-between hover:border-[#f7b8cc] hover:-translate-y-1 transition-all duration-300"
+                className="pm-halfspace-card tbs-glass group rounded-2xl p-6 aspect-[249/285] flex flex-col justify-between hover:border-[#f7b8cc] hover:-translate-y-1 transition-all duration-300"
               >
                 <div className="flex items-center justify-between">
                   <div className="w-12 h-12 rounded-xl bg-[#6b122b]/40 border border-[#f7b8cc]/25 flex items-center justify-center text-[#f7b8cc] group-hover:bg-[#f7b8cc] group-hover:text-[#14090e] transition-colors">
                     <BrandLogo brandKey={cert.brandKey} className="w-6 h-6" />
                   </div>
-                  <span className="font-mono text-[11px] text-[var(--pm-muted)]">0{idx + 1}</span>
+                  <ArrowUpRight className="w-4 h-4 text-[var(--pm-muted)] group-hover:text-[#f7b8cc] transition-colors" />
                 </div>
 
                 <div className="space-y-2">
@@ -518,7 +528,7 @@ function ProjectCard({
       className="pm-work-card group cursor-pointer space-y-4"
     >
       <div
-        className={`pm-work-media relative w-full ${aspect} rounded-2xl overflow-hidden border border-[var(--pm-border)] bg-[var(--pm-surface)] transition-transform duration-500 group-hover:-translate-y-1`}
+        className={`pm-work-media tbs-glass relative w-full ${aspect} rounded-[24px] overflow-hidden transition-transform duration-500 group-hover:-translate-y-1`}
       >
         <div className="w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.045]">
           <ProjectVisualCanvas type={project.visualType} />

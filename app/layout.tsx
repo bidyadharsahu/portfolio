@@ -11,6 +11,7 @@ import CustomCursor from './components/CustomCursor';
 import Preloader from './components/Preloader';
 import PerimeterChrome from './components/PerimeterChrome';
 import PageTransition from './components/PageTransition';
+import EdgeGlass from './components/EdgeGlass';
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
@@ -25,9 +26,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Bidyadhar Sahu — Full-Technology Handyman & Product Engineer',
+  title: 'Bidyadhar Sahu — AI-Creative & Full-Stack Product Engineer',
   description:
-    'Bidyadhar Sahu — Full-Stack, Cloud, Blockchain, Mobile & WebAR engineer building fast, high-craft digital products from zero to launch.',
+    'Bidyadhar Sahu — AI-Creative, Full-Stack, Cloud, Blockchain & WebAR engineer crafting interactive digital products from Debagarh, Odisha.',
   keywords: [
     'Bidyadhar Sahu',
     'Full-Stack Developer',
@@ -69,6 +70,7 @@ export default function RootLayout({
         />
         <div className="relative z-10 min-h-screen flex flex-col">
           <Navbar />
+          <EdgeGlass />
           <PerimeterChrome />
           <main className="flex-grow">{children}</main>
           <Footer />

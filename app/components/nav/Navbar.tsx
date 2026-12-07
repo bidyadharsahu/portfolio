@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Moon, Sun } from 'lucide-react';
 import { PROFILE } from '@/lib/portfolio-data';
 import { BidyadharMonogram, BrandLogo } from '../TechLogos';
 
@@ -35,15 +34,8 @@ export default function Navbar() {
   const [scrolledPastMid, setScrolledPastMid] = useState(false);
   const [scrolledPastMark, setScrolledPastMark] = useState(false);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
-  const [theme, setTheme] = useState<'obsidian' | 'editorial-light'>('obsidian');
 
   useEffect(() => {
-    const saved = localStorage.getItem('bs_theme');
-    if (saved === 'editorial-light') {
-      setTheme('editorial-light');
-      document.documentElement.setAttribute('data-theme', 'editorial-light');
-    }
-
     const onScroll = () => {
       const y = window.scrollY;
       setScrolledPastMid(y > 60);
@@ -70,16 +62,7 @@ export default function Navbar() {
     };
   }, [menuOpen]);
 
-  const toggleTheme = () => {
-    const next = theme === 'obsidian' ? 'editorial-light' : 'obsidian';
-    setTheme(next);
-    if (next === 'editorial-light') {
-      document.documentElement.setAttribute('data-theme', 'editorial-light');
-    } else {
-      document.documentElement.removeAttribute('data-theme');
-    }
-    localStorage.setItem('bs_theme', next);
-  };
+  const showMonogram = menuOpen || scrolledPastMark;
 
   return (
     <>
@@ -88,12 +71,12 @@ export default function Navbar() {
           menuOpen
             ? 'py-6 text-[#14090e]'
             : scrolledPastMark
-            ? 'py-4 bg-[var(--pm-bg)]/85 backdrop-blur-xl border-b border-[var(--pm-border)] text-[var(--pm-text)]'
+            ? 'py-4 bg-[#0b0a0d]/85 backdrop-blur-xl border-b border-[var(--pm-border)] text-[#faf7f8]'
             : 'py-6 sm:py-8 pm-nav-difference'
         }`}
       >
         <div className="pm-nav-container grid grid-cols-[1fr_auto] md:grid-cols-[1.15fr_1.15fr_1fr_auto] items-start gap-4">
-          {/* Col 1: Wordmark -> Geometric Flag Monogram swap on scroll (Playmaker) */}
+          {/* Col 1: Wordmark -> Geometric Flag Monogram on scroll or inside menu */}
           <div className="flex items-center">
             <Link
               href="/"
@@ -102,7 +85,7 @@ export default function Navbar() {
               aria-label="Bidyadhar Sahu home"
             >
               <AnimatePresence mode="wait" initial={false}>
-                {!scrolledPastMark || menuOpen ? (
+                {!showMonogram ? (
                   <motion.span
                     key="wordmark"
                     initial={{ opacity: 0, x: -8 }}
@@ -124,7 +107,10 @@ export default function Navbar() {
                     transition={{ duration: 0.25 }}
                     className="inline-flex items-center"
                   >
-                    <BidyadharMonogram className="w-8 h-6" />
+                    <BidyadharMonogram
+                      className="w-8 h-6"
+                      dotColor={menuOpen ? '#6b122b' : '#f7b8cc'}
+                    />
                   </motion.span>
                 )}
               </AnimatePresence>
@@ -137,7 +123,7 @@ export default function Navbar() {
               scrolledPastMid && !menuOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'
             }`}
           >
-            Full-Stack, Cloud, Web3
+            AI-Creative, Cloud, Web3
             <br />
             &amp; Spatial Product Studio
           </div>
@@ -159,20 +145,8 @@ export default function Navbar() {
             </a>
           </div>
 
-          {/* Col 4: Theme toggle + Playmaker 3-line / Circle-X button */}
-          <div className="flex items-center justify-end gap-3.5">
-            {!menuOpen && (
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label="Toggle studio light/dark theme"
-                className="w-8 h-8 rounded-full border border-current/35 flex items-center justify-center hover:scale-105 transition-transform"
-                title={theme === 'obsidian' ? 'Switch to light editorial' : 'Switch to obsidian dark'}
-              >
-                {theme === 'obsidian' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-              </button>
-            )}
-
+          {/* Col 4: Playmaker 3-line / Circle-X toggle */}
+          <div className="flex items-center justify-end">
             <button
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
@@ -239,9 +213,7 @@ export default function Navbar() {
                   </div>
 
                   <div className="leading-snug text-[#14090e]/85">
-                    <p>NIST University Campus,</p>
-                    <p>Berhampur, Odisha</p>
-                    <p>761008, India</p>
+                    <p>{PROFILE.location}</p>
                   </div>
 
                   <div className="flex flex-col gap-0.5">

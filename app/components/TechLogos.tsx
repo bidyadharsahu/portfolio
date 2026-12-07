@@ -3,7 +3,13 @@ import React from 'react';
 /**
  * Playmaker-inspired geometric monogram flag emblem (swaps in on scroll)
  */
-export function BidyadharMonogram({ className = 'w-8 h-7' }: { className?: string }) {
+export function BidyadharMonogram({
+  className = 'w-8 h-7',
+  dotColor = '#f7b8cc',
+}: {
+  className?: string;
+  dotColor?: string;
+}) {
   return (
     <svg
       viewBox="0 0 40 32"
@@ -21,23 +27,44 @@ export function BidyadharMonogram({ className = 'w-8 h-7' }: { className?: strin
         fill="currentColor"
         opacity="0.78"
       />
-      <circle cx="33.5" cy="25.5" r="4" fill="#f7b8cc" />
+      <circle cx="33.5" cy="25.5" r="4" fill={dotColor} />
     </svg>
   );
 }
 
 /**
- * Bespoke geometric stamp accent inspired by Playmaker's hand-crafted typographic lockup
+ * Animated AI-Creative kinetic lockup with animated pulse waveform
  */
-export function BuilderScript({ className = 'w-64 h-auto' }: { className?: string }) {
+export function BuilderScript({ className = '' }: { className?: string }) {
   return (
     <div
-      className={`inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-[#f7b8cc]/35 bg-[#3d0a19]/55 backdrop-blur-sm ${className}`}
+      className={`inline-flex items-center gap-3 px-5 py-2 rounded-full border border-[#f7b8cc]/35 bg-[#3d0a19]/45 backdrop-blur-md ${className}`}
     >
-      <span className="w-2 h-2 rounded-full bg-[#f7b8cc] animate-pulse" />
-      <span className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.22em] text-[#faf7f8]">
-        Full-Technology Handyman
+      <svg
+        viewBox="0 0 28 16"
+        fill="none"
+        className="w-6 h-3.5 text-[#f7b8cc]"
+        aria-hidden="true"
+      >
+        <path
+          d="M1 8H5L8 2L12 14L16 4L19.5 11L22 8H27"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <animate
+            attributeName="stroke-dasharray"
+            values="0,60;60,0"
+            dur="2.2s"
+            repeatCount="indefinite"
+          />
+        </path>
+      </svg>
+      <span className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.24em] text-[#faf7f8]">
+        AI-Creative Studio
       </span>
+      <span className="w-1.5 h-1.5 rounded-full bg-[#f7b8cc] animate-pulse" />
     </div>
   );
 }

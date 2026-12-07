@@ -90,7 +90,7 @@ export default function WorkPage() {
                 }
               }}
               data-cursor-label="View"
-              className="group cursor-pointer rounded-2xl border border-[var(--pm-border)] bg-[var(--pm-surface)] overflow-hidden hover:border-[#f7b8cc]/55 hover:-translate-y-1 transition-all duration-300 flex flex-col"
+              className="tbs-glass group cursor-pointer rounded-[22px] overflow-hidden hover:border-[#f7b8cc]/55 hover:-translate-y-1 transition-all duration-300 flex flex-col"
             >
               <div className="relative h-56 overflow-hidden border-b border-[var(--pm-border)]">
                 <div className="w-full h-full transition-transform duration-700 group-hover:scale-105">

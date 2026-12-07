@@ -19,20 +19,6 @@
   --pm-section: 7.5rem;
 }
 
-[data-theme="editorial-light"] {
-  --pm-bg: #faf6f7;
-  --pm-surface: #f2eaed;
-  --pm-surface-2: #e8dce1;
-  --pm-text: #120c10;
-  --pm-muted: #655b61;
-  --pm-pink: #f4a8c0;
-  --pm-pink-soft: #fdecf2;
-  --pm-wine: #6b122b;
-  --pm-wine-deep: #440a1b;
-  --pm-wine-glow: #921b3d;
-  --pm-border: rgba(107, 18, 43, 0.15);
-}
-
 @media (max-width: 991px) {
   :root {
     --pm-gutter: 5vw;
@@ -123,10 +109,6 @@ body {
   isolation: isolate;
 }
 
-[data-theme="editorial-light"] .pm-outline-btn {
-  border-color: rgba(18, 12, 16, 0.32);
-}
-
 .pm-outline-btn::before {
   content: "";
   position: absolute;
@@ -214,6 +196,79 @@ body {
   pointer-events: none;
 }
 
+/* The Butchery Studio-inspired liquid frosted glass card surface */
+.tbs-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(32, 18, 27, 0.72) 0%,
+    rgba(16, 12, 18, 0.64) 100%
+  );
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  border: 1px solid rgba(247, 184, 204, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(250, 247, 248, 0.12),
+    0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+/* Progressive multi-layer edge glass (The Butchery Studio) */
+.tbs-edge-glass {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 76px;
+  pointer-events: none;
+  z-index: 35;
+}
+.tbs-edge-glass--top {
+  top: 0;
+}
+.tbs-edge-glass--bottom {
+  bottom: 0;
+}
+.tbs-edge-glass__layer {
+  position: absolute;
+  inset: 0;
+}
+.tbs-edge-glass--top .tbs-edge-glass__layer:nth-child(1) {
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+}
+.tbs-edge-glass--top .tbs-edge-glass__layer:nth-child(2) {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 65%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 65%);
+}
+.tbs-edge-glass--top .tbs-edge-glass__layer:nth-child(3) {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: linear-gradient(to bottom, rgba(11, 10, 13, 0.45), transparent);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 40%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 40%);
+}
+.tbs-edge-glass--bottom .tbs-edge-glass__layer:nth-child(1) {
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+}
+.tbs-edge-glass--bottom .tbs-edge-glass__layer:nth-child(2) {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  mask-image: linear-gradient(to top, #000 0%, transparent 65%);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 65%);
+}
+.tbs-edge-glass--bottom .tbs-edge-glass__layer:nth-child(3) {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: linear-gradient(to top, rgba(11, 10, 13, 0.5), transparent);
+  mask-image: linear-gradient(to top, #000 0%, transparent 40%);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 40%);
+}
+
 /* Playmaker morphing ambient orbs */
 .pm-orbs {
   position: fixed;
@@ -264,10 +319,6 @@ body {
   background-repeat: repeat, no-repeat;
   background-size: 180px 180px, 100% 100%;
   opacity: calc(1 - var(--pm-light));
-}
-
-[data-theme="editorial-light"] .pm-orbs {
-  opacity: 0.14 !important;
 }
 
 /* Desktop custom cursor */

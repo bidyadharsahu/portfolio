@@ -1,11 +1,11 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Download, MapPin } from 'lucide-react';
 import { CERTIFICATIONS, PROFILE, STACK_MATRIX, TIMELINE } from '@/lib/portfolio-data';
 import { BrandLogo } from '../components/TechLogos';
+import IdentityGlassCard from '../components/IdentityGlassCard';
 
 export default function AboutPage() {
   return (
@@ -15,17 +15,16 @@ export default function AboutPage() {
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-7 space-y-6">
             <p className="font-mono text-xs uppercase tracking-[0.22em] text-[#f7b8cc]">
-              About // Full Technology Handyman
+              About // AI-Creative Studio
             </p>
-            <h1 className="text-4xl sm:text-6xl font-medium tracking-[-0.03em] leading-[1.05]">
+            <h1 className="text-4xl sm:text-6xl font-normal tracking-[-0.03em] leading-[1.05]">
               One engineer across{' '}
-              <span className="text-[#f7b8cc]">web, cloud, Web3 &amp; AR</span>.
+              <span className="text-[#f7b8cc]">AI, web, cloud, Web3 &amp; AR</span>.
             </h1>
-            <p className="text-base sm:text-lg text-[var(--pm-muted)] leading-relaxed max-w-2xl">
-              I&apos;m Bidyadhar Sahu — a Computer Science engineer from Berhampur, Odisha,
-              building production software across Next.js, AWS, Azure, Solidity smart contracts,
-              and browser-native WebAR. Previously Technical Lead at NIST Cloud Computing Club,
-              I partner directly with founders to ship clean, durable products fast.
+            <p className="text-base sm:text-lg font-light text-[var(--pm-muted)] leading-relaxed max-w-2xl">
+              I&apos;m Bidyadhar Sahu — a Computer Science engineer based in {PROFILE.location},
+              building production systems across Next.js, AWS, Azure, OCI Generative AI, Solidity
+              smart contracts, and browser-native WebAR.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-[var(--pm-muted)]">
@@ -35,7 +34,7 @@ export default function AboutPage() {
               <span>•</span>
               <span>300+ Problems Solved (CodeChef / LeetCode)</span>
               <span>•</span>
-              <span>10+ Cloud Workshops Organized</span>
+              <span>10+ Cloud Workshops</span>
             </div>
 
             <div className="flex flex-wrap gap-3 pt-2">
@@ -66,35 +65,9 @@ export default function AboutPage() {
             </div>
           </div>
 
+          {/* Frosted Glass ID Card with Photo (The Butchery Studio style) */}
           <div className="lg:col-span-5 flex justify-center lg:justify-end">
-            <div className="relative rounded-3xl overflow-hidden border border-[#f7b8cc]/30 bg-[#2d0b17] w-full max-w-[380px] aspect-[4/4.6] shadow-2xl">
-              <Image
-                src="/self.png"
-                alt="Bidyadhar Sahu portrait"
-                fill
-                sizes="(max-width: 768px) 100vw, 380px"
-                className="object-cover object-top"
-                priority
-              />
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  background:
-                    'linear-gradient(180deg, rgba(61,10,25,0.18) 0%, transparent 45%, rgba(11,10,13,0.92) 100%)',
-                }}
-              />
-              <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between">
-                <div>
-                  <p className="font-mono text-[10px] uppercase tracking-widest text-[#f7b8cc]">
-                    NIST University • CSE
-                  </p>
-                  <p className="text-lg font-medium text-[#faf7f8]">Bidyadhar Sahu</p>
-                </div>
-                <span className="px-3 py-1 rounded-full bg-[#f7b8cc] text-[#14090e] font-mono text-[10px] font-bold">
-                  AVAILABLE
-                </span>
-              </div>
-            </div>
+            <IdentityGlassCard actionHref="/book" actionLabel="Book Strategy Call" />
           </div>
         </section>
 
@@ -104,7 +77,7 @@ export default function AboutPage() {
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#f7b8cc]">
               Tools &amp; Stack
             </p>
-            <h2 className="text-3xl sm:text-4xl font-medium tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-normal tracking-tight">
               Every layer handled in-house.
             </h2>
           </div>
@@ -141,7 +114,7 @@ export default function AboutPage() {
         <section className="space-y-10">
           <div className="space-y-2">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#f7b8cc]">Journey</p>
-            <h2 className="text-3xl sm:text-4xl font-medium tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-normal tracking-tight">
               Experience &amp; Leadership.
             </h2>
           </div>
@@ -155,10 +128,10 @@ export default function AboutPage() {
                 <div className="font-mono text-sm text-[#f7b8cc]">{entry.year}</div>
                 <div className="space-y-3">
                   <div>
-                    <h3 className="text-xl sm:text-2xl font-medium tracking-tight">{entry.title}</h3>
+                    <h3 className="text-xl sm:text-2xl font-normal tracking-tight">{entry.title}</h3>
                     <p className="text-sm text-[var(--pm-muted)]">{entry.org}</p>
                   </div>
-                  <p className="text-sm sm:text-base text-[var(--pm-muted)] leading-relaxed max-w-3xl">
+                  <p className="text-sm sm:text-base font-light text-[var(--pm-muted)] leading-relaxed max-w-3xl">
                     {entry.summary}
                   </p>
                   <div className="flex flex-wrap gap-2 pt-1">
@@ -184,7 +157,7 @@ export default function AboutPage() {
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#f7b8cc]">
                 Verified Credentials
               </p>
-              <h2 className="text-3xl sm:text-4xl font-medium tracking-tight">
+              <h2 className="text-3xl sm:text-4xl font-normal tracking-tight">
                 Cloud, AI, Security &amp; Web3 Certifications.
               </h2>
             </div>
@@ -208,7 +181,7 @@ export default function AboutPage() {
                     <p className="font-mono text-[11px] text-[#f7b8cc]">
                       {cert.issuer} • {cert.date} • {cert.highlight}
                     </p>
-                    <h3 className="text-base sm:text-lg font-medium leading-snug">{cert.title}</h3>
+                    <h3 className="text-base sm:text-lg font-normal leading-snug">{cert.title}</h3>
                   </div>
                 </div>
                 {cert.credentialUrl && (

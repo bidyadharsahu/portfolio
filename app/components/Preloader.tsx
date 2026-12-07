@@ -163,8 +163,8 @@ export default function Preloader() {
         className="absolute top-6 left-[3.8125vw] right-[3.8125vw] flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.22em] text-[#918990] transition-opacity duration-300"
         style={{ opacity: phase === 'grow' ? 0 : 0.75 }}
       >
-        <span>BIDYADHAR SAHU</span>
-        <span className="text-[#f7b8cc]">EST — 2022 // INDIA</span>
+        <span>AI-CREATIVE STUDIO</span>
+        <span className="text-[#f7b8cc]">EST — 2022 // DEBAGARH, IN</span>
       </div>
 
       {/* Multi-channel RGB/Pink/Wine kinetic SVG wordmark */}
@@ -213,7 +213,7 @@ export default function Preloader() {
         className="absolute bottom-7 left-[3.8125vw] right-[3.8125vw] flex items-end justify-between font-mono text-xs text-[#918990] transition-opacity duration-300"
         style={{ opacity: phase === 'grow' ? 0 : 0.85 }}
       >
-        <span>FULL-TECH HANDYMAN</span>
+        <span>CLOUD • WEB3 • SPATIAL</span>
         <span className="tabular-nums text-[#f7b8cc]">{String(progress).padStart(3, '0')}%</span>
       </div>
       <div
