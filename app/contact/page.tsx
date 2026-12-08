@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Calendar, Check, Sparkles } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { PROFILE } from '@/lib/portfolio-data';
+import { dispatchEmailFallbackIfNeeded } from '@/lib/notify-client';
 import { BrandLogo } from '../components/TechLogos';
 
 const SERVICES = [
@@ -76,7 +77,23 @@ export default function ContactBriefPage() {
         setSubmitting(false);
         return;
       }
-      setSubmittedRef(data.brief?.id || 'SENT');
+      const briefId = data.brief?.id || 'SENT';
+      await dispatchEmailFallbackIfNeeded(
+        data.emailSent,
+        `New Project Brief [${briefId}]: ${name.trim()}`,
+        {
+          Reference: briefId,
+          Name: name.trim(),
+          Email: email.trim(),
+          Phone: phone.trim() || 'Not provided',
+          Services: services.join(', ') || 'General Inquiry',
+          Timeline: timeline,
+          Budget: budget,
+          Message: message.trim() || 'None provided',
+        }
+      );
+
+      setSubmittedRef(briefId);
       toast.success('Project brief received!');
     } catch {
       toast.error('Network error submitting brief.');

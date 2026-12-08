@@ -5,6 +5,8 @@ import {
   getSlotsForDate,
 } from '@/lib/meetings-store';
 
+export const runtime = 'nodejs';
+
 export async function GET(request: NextRequest) {
   const date = request.nextUrl.searchParams.get('date');
   if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
@@ -77,6 +79,8 @@ export async function POST(request: NextRequest) {
         booking: result.booking,
         icsContent,
         googleCalendarUrl: result.booking.googleCalendarUrl,
+        emailSent: result.emailSent ?? false,
+        emailProvider: result.emailProvider ?? null,
       },
       { status: 201 }
     );

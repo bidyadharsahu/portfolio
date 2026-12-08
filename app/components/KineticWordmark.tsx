@@ -35,53 +35,45 @@ export default function KineticWordmark() {
     );
     const blurs = svgs.map((svg) => svg.querySelector('feGaussianBlur'));
 
-    let pointerFrac: number | null = null;
-    let lastMove = 0;
-    const t0 = performance.now();
+    let pointerFrac = 0.5;
+    let isHovering = false;
     const state = CHANNELS.map((c) => ({ p: 0.5, amp: 0, lag: c.lag }));
     let rafId = 0;
 
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType === 'touch' && !e.buttons) return;
-      const rect = wrap.getBoundingClientRect();
-      if (
-        e.clientX >= rect.left - 120 &&
-        e.clientX <= rect.right + 120 &&
-        e.clientY >= rect.top - 100 &&
-        e.clientY <= rect.bottom + 100
-      ) {
-        pointerFrac = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
-        lastMove = performance.now();
-      } else {
-        pointerFrac = null;
-      }
+    const resetRest = () => {
+      CHANNELS.forEach((_, ci) => {
+        state[ci].amp = 0;
+        letterGroups[ci]?.forEach((g) => {
+          g.setAttribute('transform', 'translate(0 0)');
+          g.setAttribute('stroke-width', '0');
+        });
+        blurs[ci]?.setAttribute('stdDeviation', '0.01 0.01');
+      });
     };
-
-    const onLeave = () => {
-      pointerFrac = null;
-    };
-
-    window.addEventListener('pointermove', onMove, { passive: true });
-    document.addEventListener('pointerleave', onLeave);
 
     const baseWidths = layout.letters.map((l) => l.width);
     const totalBase = baseWidths.reduce((a, b) => a + b, 0);
     const unit = layout.totalWidth / layout.letters.length;
     const cy = GLYPH_H / 2;
 
-    const tick = (now: number) => {
-      const hasPointer = pointerFrac !== null && now - lastMove < 2400;
-      const idleSec = (now - t0) / 1000;
-      const targetFrac = hasPointer
-        ? pointerFrac!
-        : 0.5 + 0.42 * Math.sin(idleSec * 0.95) * (0.8 + 0.2 * Math.sin(idleSec * 0.41));
-      const targetAmp = hasPointer ? 1 : 0.42;
+    const tick = () => {
+      rafId = 0;
+      const targetFrac = pointerFrac;
+      const targetAmp = isHovering ? 1 : 0;
+      let maxDelta = 0;
 
       CHANNELS.forEach((_, ci) => {
         const st = state[ci];
-        const k = 0.16 * st.lag;
-        st.p += (targetFrac - st.p) * k;
-        st.amp += (targetAmp - st.amp) * k;
+        if (!isHovering && st.amp < 0.002) {
+          st.p = targetFrac;
+        }
+        const k = 0.18 * st.lag;
+        const dp = (targetFrac - st.p) * k;
+        const da = (targetAmp - st.amp) * k;
+        st.p += dp;
+        st.amp += da;
+
+        maxDelta = Math.max(maxDelta, Math.abs(targetFrac - st.p), Math.abs(targetAmp - st.amp));
 
         const px = layout.minX + st.p * layout.totalWidth;
         const raw = layout.letters.map((L) => {
@@ -107,10 +99,9 @@ export default function KineticWordmark() {
 
           const g = letterGroups[ci]?.[i];
           if (!g) return;
-          const sy = 1;
           g.setAttribute(
             'transform',
-            `translate(${c.toFixed(2)} ${cy}) scale(${sx.toFixed(4)} ${sy}) translate(${(-L.cx).toFixed(2)} ${-cy})`
+            `translate(${c.toFixed(2)} ${cy}) scale(${sx.toFixed(4)} 1) translate(${(-L.cx).toFixed(2)} ${-cy})`
           );
           const strokeW = Math.max(0, raw[i] * st.amp * 6.5);
           g.setAttribute('stroke-width', strokeW.toFixed(2));
@@ -119,19 +110,55 @@ export default function KineticWordmark() {
         const blurEl = blurs[ci];
         if (blurEl) {
           const sep = Math.abs(targetFrac - st.p) * 18 * st.amp;
-          blurEl.setAttribute('stdDeviation', `${(0.35 + sep).toFixed(2)} 0.35`);
+          blurEl.setAttribute('stdDeviation', `${(0.01 + sep).toFixed(2)} 0.01`);
         }
       });
 
-      rafId = requestAnimationFrame(tick);
+      if (maxDelta > 0.0005) {
+        rafId = requestAnimationFrame(tick);
+      } else if (!isHovering) {
+        resetRest();
+      }
     };
 
-    rafId = requestAnimationFrame(tick);
+    const ensureTick = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch' && !e.buttons) return;
+      const rect = wrap.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+      if (!isHovering) {
+        // Snap lagging origins cleanly on entry so initial hover expands directly under pointer
+        CHANNELS.forEach((_, ci) => {
+          if (state[ci].amp < 0.01) {
+            state[ci].p = frac;
+          }
+        });
+      }
+      isHovering = true;
+      pointerFrac = frac;
+      ensureTick();
+    };
+
+    const onLeave = () => {
+      isHovering = false;
+      ensureTick();
+    };
+
+    resetRest();
+    wrap.addEventListener('pointerenter', onMove, { passive: true });
+    wrap.addEventListener('pointermove', onMove, { passive: true });
+    wrap.addEventListener('pointerleave', onLeave);
 
     return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('pointermove', onMove);
-      document.removeEventListener('pointerleave', onLeave);
+      if (rafId) cancelAnimationFrame(rafId);
+      wrap.removeEventListener('pointerenter', onMove);
+      wrap.removeEventListener('pointermove', onMove);
+      wrap.removeEventListener('pointerleave', onLeave);
     };
   }, [layout]);
 
@@ -159,7 +186,7 @@ export default function KineticWordmark() {
           >
             <defs>
               <filter id={`${uid}-fx-${ci}`} x="-10%" y="-10%" width="120%" height="120%">
-                <feGaussianBlur stdDeviation="0.35" result="soft" />
+                <feGaussianBlur stdDeviation="0.01" result="soft" />
                 <feTurbulence
                   type="fractalNoise"
                   baseFrequency="0.85"
@@ -181,7 +208,7 @@ export default function KineticWordmark() {
                 <g
                   key={li}
                   data-li={li}
-                  transform={`translate(${L.cx - L.glyph.x0 - L.width / 2} 0)`}
+                  transform="translate(0 0)"
                   strokeLinejoin="round"
                 >
                   <path

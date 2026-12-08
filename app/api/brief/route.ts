@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { saveProjectBrief } from '@/lib/meetings-store';
 
+export const runtime = 'nodejs';
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
@@ -31,7 +33,14 @@ export async function POST(request: NextRequest) {
       message,
     });
 
-    return NextResponse.json({ brief: saved }, { status: 201 });
+    return NextResponse.json(
+      {
+        brief: saved.entry,
+        emailSent: saved.emailSent,
+        emailProvider: saved.emailProvider,
+      },
+      { status: 201 }
+    );
   } catch {
     return NextResponse.json({ error: 'Could not submit project brief.' }, { status: 400 });
   }

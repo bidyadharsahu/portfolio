@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Check, Clock, Download, ExternalLink, MessageSquare, Video, X } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { dispatchEmailFallbackIfNeeded } from '@/lib/notify-client';
 import type { MeetingBookingRecord, MeetingSlot } from '@/lib/types';
 
 function getNextDays(count = 6) {
@@ -109,6 +110,22 @@ export default function QuickBookModal({
         setSubmitting(false);
         return;
       }
+      await dispatchEmailFallbackIfNeeded(
+        data.emailSent,
+        `New Quick Call [${data.booking.id}]: ${data.booking.name} (${data.booking.date} @ ${data.booking.time} IST)`,
+        {
+          Reference: data.booking.id,
+          Name: data.booking.name,
+          Email: data.booking.email,
+          Format: `${meetingType === 'discovery' ? '15 Min Discovery' : '30 Min Architecture'}`,
+          Date_IST: `${data.booking.date} at ${data.booking.time} IST`,
+          Visitor_Timezone: data.booking.timezone,
+          Meeting_Link: data.booking.meetUrl,
+          Google_Calendar: data.booking.googleCalendarUrl,
+          Notes: data.booking.notes || 'None provided',
+        }
+      );
+
       setConfirmed(data.booking);
       toast.success('Call confirmed!');
     } catch {

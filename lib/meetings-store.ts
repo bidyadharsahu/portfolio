@@ -1,6 +1,7 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import nodemailer from 'nodemailer';
 import { createClient } from '@supabase/supabase-js';
 import type { MeetingBookingPayload, MeetingBookingRecord, MeetingSlot } from './types';
 import { PROFILE } from './portfolio-data';
@@ -224,36 +225,170 @@ export async function getSlotsForDate(dateStr: string): Promise<MeetingSlot[]> {
   });
 }
 
-async function sendResendEmail(subject: string, html: string, replyTo?: string, ccEmail?: string) {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) return;
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
+interface NotificationOptions {
+  subject: string;
+  html: string;
+  plainSummary: string;
+  replyTo?: string;
+  guestEmail?: string;
+  guestSubject?: string;
+  guestHtml?: string;
+  icsAttachment?: { filename: string; content: string };
+}
+
+async function notifyPortfolioOwner(
+  opts: NotificationOptions
+): Promise<{ emailSent: boolean; emailProvider: string | null }> {
   const toEmail = process.env.BOOKING_NOTIFY_EMAIL || PROFILE.email;
-  const recipients = ccEmail && ccEmail !== toEmail ? [toEmail, ccEmail] : [toEmail];
+  let emailSent = false;
+  let emailProvider: string | null = null;
 
-  try {
-    await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: 'Bidyadhar Portfolio <onboarding@resend.dev>',
-        to: recipients,
-        reply_to: replyTo || toEmail,
-        subject,
-        html,
-      }),
-    });
-  } catch {
-    // Email notification is best-effort
+  // Fire optional chat/automation webhook (Discord/Slack/Zapier/n8n) if configured
+  const webhookUrl = process.env.NOTIFY_WEBHOOK_URL;
+  if (webhookUrl && webhookUrl.startsWith('http')) {
+    try {
+      await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: opts.plainSummary, text: opts.plainSummary }),
+      });
+    } catch {
+      // Non-fatal webhook failure
+    }
   }
+
+  // 1. Direct Gmail SMTP via App Password (delivers directly to sahubdhar@gmail.com + guest .ics)
+  const gmailPass = process.env.GMAIL_APP_PASSWORD;
+  const gmailUser = process.env.GMAIL_USER || PROFILE.email;
+  if (gmailPass) {
+    try {
+      const transporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: { user: gmailUser, pass: gmailPass },
+      });
+
+      const attachments = opts.icsAttachment
+        ? [
+            {
+              filename: opts.icsAttachment.filename,
+              content: opts.icsAttachment.content,
+              contentType: 'text/calendar; charset=utf-8; method=PUBLISH',
+            },
+          ]
+        : undefined;
+
+      await transporter.sendMail({
+        from: `Bidyadhar Portfolio <${gmailUser}>`,
+        to: toEmail,
+        replyTo: opts.replyTo || toEmail,
+        subject: opts.subject,
+        html: opts.html,
+        attachments,
+      });
+
+      if (opts.guestEmail && opts.guestEmail !== toEmail && opts.guestHtml && opts.guestSubject) {
+        await transporter.sendMail({
+          from: `Bidyadhar Sahu <${gmailUser}>`,
+          to: opts.guestEmail,
+          replyTo: toEmail,
+          subject: opts.guestSubject,
+          html: opts.guestHtml,
+          attachments,
+        });
+      }
+
+      emailSent = true;
+      emailProvider = 'gmail-smtp';
+    } catch {
+      // Fall through cleanly to next configured provider
+    }
+  }
+
+  // 2. Resend API (fallback or primary if RESEND_API_KEY is configured)
+  const resendKey = process.env.RESEND_API_KEY;
+  if (!emailSent && resendKey) {
+    try {
+      const fromAddress =
+        process.env.RESEND_FROM_EMAIL || 'Bidyadhar Portfolio <onboarding@resend.dev>';
+      const attachments = opts.icsAttachment
+        ? [
+            {
+              filename: opts.icsAttachment.filename,
+              content: Buffer.from(opts.icsAttachment.content, 'utf8').toString('base64'),
+            },
+          ]
+        : undefined;
+
+      const ownerRes = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: fromAddress,
+          to: [toEmail],
+          reply_to: opts.replyTo || toEmail,
+          subject: opts.subject,
+          html: opts.html,
+          ...(attachments ? { attachments } : {}),
+        }),
+      });
+
+      if (ownerRes.ok) {
+        emailSent = true;
+        emailProvider = 'resend';
+      }
+    } catch {
+      // Fall through cleanly
+    }
+  }
+
+  // 3. Web3Forms server key if configured
+  const web3Key = process.env.WEB3FORMS_ACCESS_KEY;
+  if (!emailSent && web3Key) {
+    try {
+      const w3Res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: web3Key,
+          subject: opts.subject,
+          from_name: 'Bidyadhar Portfolio',
+          replyto: opts.replyTo || toEmail,
+          message: opts.plainSummary,
+        }),
+      });
+      if (w3Res.ok) {
+        emailSent = true;
+        emailProvider = 'web3forms';
+      }
+    } catch {
+      // Handled by client-side FormSubmit fallback
+    }
+  }
+
+  return { emailSent, emailProvider };
 }
 
 export async function createMeetingBooking(
   payload: MeetingBookingPayload
-): Promise<{ booking?: MeetingBookingRecord; error?: string; status: number }> {
+): Promise<{
+  booking?: MeetingBookingRecord;
+  emailSent?: boolean;
+  emailProvider?: string | null;
+  error?: string;
+  status: number;
+}> {
   const slots = await getSlotsForDate(payload.date);
   const match = slots.find((s) => s.time === payload.time);
   if (!match) {
@@ -311,23 +446,48 @@ export async function createMeetingBooking(
     }
   }
 
-  await sendResendEmail(
-    `New Meeting Booked: ${payload.name} (${payload.date} @ ${payload.time} IST)`,
-    `<div style="font-family:sans-serif;line-height:1.6;color:#14090e">
+  const icsContent = buildIcsContent(record);
+  const focusLabel = payload.projectFocus.join(', ') || 'General';
+  const { emailSent, emailProvider } = await notifyPortfolioOwner({
+    subject: `New Meeting Booked [${id}]: ${payload.name} (${payload.date} @ ${payload.time} IST)`,
+    replyTo: payload.email,
+    guestEmail: payload.email,
+    guestSubject: `Call Confirmed with Bidyadhar Sahu — ${payload.date} @ ${payload.time} IST`,
+    icsAttachment: { filename: `bidyadhar-call-${payload.date}.ics`, content: icsContent },
+    plainSummary: [
+      `New Portfolio Call Scheduled (${id})`,
+      `Guest: ${payload.name} (${payload.email})`,
+      payload.phone ? `Phone: ${payload.phone}` : null,
+      `When: ${payload.date} at ${payload.time} IST (${payload.durationMinutes} min, client tz: ${payload.timezone})`,
+      `Type: ${payload.meetingType}`,
+      `Focus: ${focusLabel}`,
+      `Video Room: ${meetUrl}`,
+      `Agenda: ${payload.notes || 'None provided'}`,
+    ]
+      .filter(Boolean)
+      .join('\n'),
+    html: `<div style="font-family:sans-serif;line-height:1.6;color:#14090e">
       <h2>New Portfolio Meeting Scheduled</h2>
-      <p><strong>Reference:</strong> ${id}</p>
-      <p><strong>Guest:</strong> ${payload.name} (${payload.email})</p>
-      <p><strong>When:</strong> ${payload.date} at ${payload.time} IST (${payload.durationMinutes} min)</p>
-      <p><strong>Video Room:</strong> <a href="${meetUrl}">${meetUrl}</a></p>
-      <p><strong>Focus:</strong> ${payload.projectFocus.join(', ') || 'General'}</p>
-      <p><strong>Notes:</strong> ${payload.notes || '—'}</p>
-      <p><a href="${googleCalendarUrl}">Add to Google Calendar</a></p>
+      <p><strong>Reference:</strong> ${escapeHtml(id)}</p>
+      <p><strong>Guest:</strong> ${escapeHtml(payload.name)} (${escapeHtml(payload.email)})</p>
+      <p><strong>Phone:</strong> ${escapeHtml(payload.phone || 'Not provided')}</p>
+      <p><strong>When:</strong> ${escapeHtml(payload.date)} at ${escapeHtml(payload.time)} IST (${payload.durationMinutes} min · ${escapeHtml(payload.timezone)})</p>
+      <p><strong>Video Room:</strong> <a href="${escapeHtml(meetUrl)}">${escapeHtml(meetUrl)}</a></p>
+      <p><strong>Focus:</strong> ${escapeHtml(focusLabel)}</p>
+      <p><strong>Notes:</strong> ${escapeHtml(payload.notes || '—')}</p>
+      <p><a href="${escapeHtml(googleCalendarUrl)}">Add to Google Calendar</a></p>
     </div>`,
-    payload.email,
-    payload.email
-  );
+    guestHtml: `<div style="font-family:sans-serif;line-height:1.6;color:#14090e">
+      <h2>Your call with Bidyadhar Sahu is confirmed</h2>
+      <p>Hi ${escapeHtml(payload.name)},</p>
+      <p><strong>Reference:</strong> ${escapeHtml(id)}</p>
+      <p><strong>When:</strong> ${escapeHtml(payload.date)} at ${escapeHtml(payload.time)} IST (${payload.durationMinutes} min)</p>
+      <p><strong>Video Room:</strong> <a href="${escapeHtml(meetUrl)}">${escapeHtml(meetUrl)}</a></p>
+      <p><a href="${escapeHtml(googleCalendarUrl)}">Add to Google Calendar</a></p>
+    </div>`,
+  });
 
-  return { booking: record, status: 201 };
+  return { booking: record, emailSent, emailProvider, status: 201 };
 }
 
 export async function saveProjectBrief(brief: {
@@ -367,21 +527,30 @@ export async function saveProjectBrief(brief: {
     }
   }
 
-  await sendResendEmail(
-    `New Project Brief [${id}]: ${brief.name}`,
-    `<div style="font-family:sans-serif;line-height:1.6;color:#14090e">
+  const servicesLabel = brief.services.join(', ') || 'General Inquiry';
+  const { emailSent, emailProvider } = await notifyPortfolioOwner({
+    subject: `New Project Brief [${id}]: ${brief.name}`,
+    replyTo: brief.email,
+    plainSummary: [
+      `New Project Brief (${id})`,
+      `Client: ${brief.name} (${brief.email})`,
+      `Phone: ${brief.phone || 'Not provided'}`,
+      `Services: ${servicesLabel}`,
+      `Timeline: ${brief.timeline}`,
+      `Budget: ${brief.budget}`,
+      `Details: ${brief.message || 'None provided'}`,
+    ].join('\n'),
+    html: `<div style="font-family:sans-serif;line-height:1.6;color:#14090e">
       <h2>New Project Brief Received</h2>
-      <p><strong>Ref:</strong> ${id}</p>
-      <p><strong>Client:</strong> ${brief.name} (${brief.email})</p>
-      <p><strong>Phone:</strong> ${brief.phone || 'Not provided'}</p>
-      <p><strong>Services:</strong> ${brief.services.join(', ')}</p>
-      <p><strong>Timeline:</strong> ${brief.timeline}</p>
-      <p><strong>Budget:</strong> ${brief.budget}</p>
-      <p><strong>Details:</strong> ${brief.message}</p>
+      <p><strong>Ref:</strong> ${escapeHtml(id)}</p>
+      <p><strong>Client:</strong> ${escapeHtml(brief.name)} (${escapeHtml(brief.email)})</p>
+      <p><strong>Phone:</strong> ${escapeHtml(brief.phone || 'Not provided')}</p>
+      <p><strong>Services:</strong> ${escapeHtml(servicesLabel)}</p>
+      <p><strong>Timeline:</strong> ${escapeHtml(brief.timeline)}</p>
+      <p><strong>Budget:</strong> ${escapeHtml(brief.budget)}</p>
+      <p><strong>Details:</strong> ${escapeHtml(brief.message || '—')}</p>
     </div>`,
-    brief.email,
-    brief.email
-  );
+  });
 
-  return entry;
+  return { entry, emailSent, emailProvider };
 }

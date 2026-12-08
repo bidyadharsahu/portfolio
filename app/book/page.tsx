@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { PROFILE } from '@/lib/portfolio-data';
+import { dispatchEmailFallbackIfNeeded } from '@/lib/notify-client';
 import type { MeetingBookingRecord, MeetingSlot } from '@/lib/types';
 
 const MEETING_TYPES = [
@@ -185,6 +186,24 @@ export default function BookMeetingPage() {
         setSubmitting(false);
         return;
       }
+
+      await dispatchEmailFallbackIfNeeded(
+        data.emailSent,
+        `New Call Booked [${data.booking.id}]: ${data.booking.name} (${data.booking.date} @ ${data.booking.time} IST)`,
+        {
+          Reference: data.booking.id,
+          Name: data.booking.name,
+          Email: data.booking.email,
+          Phone: data.booking.phone || 'Not provided',
+          Format: `${selectedMeta.title} (${data.booking.durationMinutes}m)`,
+          Date_IST: `${data.booking.date} at ${data.booking.time} IST`,
+          Visitor_Timezone: data.booking.timezone,
+          Focus: (data.booking.projectFocus || []).join(', ') || 'General',
+          Meeting_Link: data.booking.meetUrl,
+          Google_Calendar: data.booking.googleCalendarUrl,
+          Agenda: data.booking.notes || 'None provided',
+        }
+      );
 
       setConfirmed(data);
       toast.success('Meeting slot confirmed!');
