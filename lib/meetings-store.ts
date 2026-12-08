@@ -267,12 +267,14 @@ async function notifyPortfolioOwner(
   }
 
   // 1. Direct Gmail SMTP via App Password (delivers directly to sahubdhar@gmail.com + guest .ics)
-  const gmailPass = process.env.GMAIL_APP_PASSWORD;
-  const gmailUser = process.env.GMAIL_USER || PROFILE.email;
+  const gmailPass = process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, '');
+  const gmailUser = (process.env.GMAIL_USER || PROFILE.email).trim();
   if (gmailPass) {
     try {
       const transporter = nodemailer.createTransport({
-        service: 'gmail',
+        host: 'smtp.gmail.com',
+        port: 465,
+        secure: true,
         auth: { user: gmailUser, pass: gmailPass },
       });
 

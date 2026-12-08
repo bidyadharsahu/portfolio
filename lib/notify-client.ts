@@ -15,7 +15,7 @@ export async function dispatchEmailFallbackIfNeeded(
   const timer = setTimeout(() => controller.abort(), 4500);
 
   try {
-    const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(PROFILE.email)}`, {
+    const res = await fetch(`https://formsubmit.co/ajax/${PROFILE.email}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
