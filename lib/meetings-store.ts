@@ -66,12 +66,13 @@ function toIcsTimestamp(date: Date): string {
   return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
 }
 
-export function buildMeetUrl(bookingId: string): string {
-  const configured = process.env.NEXT_PUBLIC_MEETING_LINK;
+export function buildMeetUrl(): string {
+  const configured =
+    process.env.GOOGLE_MEET_LINK?.trim() || process.env.NEXT_PUBLIC_MEETING_LINK?.trim();
   if (configured && configured.startsWith('http')) {
     return configured;
   }
-  return `https://meet.jit.si/bidyadhar-sahu-${bookingId.toLowerCase()}`;
+  return 'https://meet.google.com/new';
 }
 
 export function buildWhatsappUrl(booking: {
@@ -87,7 +88,7 @@ export function buildWhatsappUrl(booking: {
     `Hi Bidyadhar, I booked a ${booking.durationMinutes}m strategy call (${booking.id}).`,
     `Slot: ${booking.date} at ${booking.time} IST`,
     `Focus: ${booking.projectFocus.join(', ') || 'General'}`,
-    `Meet Room: ${booking.meetUrl}`,
+    `Meet Link: ${booking.meetUrl}`,
   ].join('\n');
   return `https://wa.me/917205211669?text=${encodeURIComponent(text)}`;
 }
@@ -113,7 +114,7 @@ export function buildGoogleCalendarUrl(booking: {
   const title = `${titleMap[booking.meetingType] || 'Strategy Call'} — Bidyadhar Sahu × ${booking.name}`;
   const details = [
     `Booking Ref: ${booking.id}`,
-    `Video Room: ${booking.meetUrl}`,
+    `Google Meet: ${booking.meetUrl}`,
     `Guest: ${booking.name} (${booking.email})`,
     booking.notes ? `Agenda: ${booking.notes}` : '',
     `Host: Bidyadhar Sahu (${PROFILE.email})`,
@@ -145,7 +146,7 @@ export function buildIcsContent(booking: {
   const start = istDateTimeToUtcDate(booking.date, booking.time);
   const end = new Date(start.getTime() + booking.durationMinutes * 60_000);
   const title = `Strategy Call — Bidyadhar Sahu x ${booking.name}`;
-  const meetUrl = booking.meetUrl || buildMeetUrl(booking.id);
+  const meetUrl = booking.meetUrl || buildMeetUrl();
   const cleanNotes = (booking.notes || 'Project discussion').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,');
 
   return [
@@ -160,7 +161,7 @@ export function buildIcsContent(booking: {
     `DTSTART:${toIcsTimestamp(start)}`,
     `DTEND:${toIcsTimestamp(end)}`,
     `SUMMARY:${title}`,
-    `DESCRIPTION:Booking Ref: ${booking.id}\\nVideo Room: ${meetUrl}\\nAgenda: ${cleanNotes}\\nHost: ${PROFILE.email}`,
+    `DESCRIPTION:Booking Ref: ${booking.id}\\nGoogle Meet: ${meetUrl}\\nAgenda: ${cleanNotes}\\nHost: ${PROFILE.email}`,
     `LOCATION:${meetUrl}`,
     `URL:${meetUrl}`,
     'STATUS:CONFIRMED',
@@ -401,7 +402,7 @@ export async function createMeetingBooking(
   }
 
   const id = `BS-${Date.now().toString(36).toUpperCase()}`;
-  const meetUrl = buildMeetUrl(id);
+  const meetUrl = buildMeetUrl();
   const googleCalendarUrl = buildGoogleCalendarUrl({ ...payload, id, meetUrl });
   const whatsappUrl = buildWhatsappUrl({
     id,
@@ -463,7 +464,7 @@ export async function createMeetingBooking(
       `When: ${payload.date} at ${payload.time} IST (${payload.durationMinutes} min, client tz: ${payload.timezone})`,
       `Type: ${payload.meetingType}`,
       `Focus: ${focusLabel}`,
-      `Video Room: ${meetUrl}`,
+      `Google Meet: ${meetUrl}`,
       `Agenda: ${payload.notes || 'None provided'}`,
     ]
       .filter(Boolean)
@@ -474,7 +475,7 @@ export async function createMeetingBooking(
       <p><strong>Guest:</strong> ${escapeHtml(payload.name)} (${escapeHtml(payload.email)})</p>
       <p><strong>Phone:</strong> ${escapeHtml(payload.phone || 'Not provided')}</p>
       <p><strong>When:</strong> ${escapeHtml(payload.date)} at ${escapeHtml(payload.time)} IST (${payload.durationMinutes} min · ${escapeHtml(payload.timezone)})</p>
-      <p><strong>Video Room:</strong> <a href="${escapeHtml(meetUrl)}">${escapeHtml(meetUrl)}</a></p>
+      <p><strong>Google Meet:</strong> <a href="${escapeHtml(meetUrl)}">${escapeHtml(meetUrl)}</a></p>
       <p><strong>Focus:</strong> ${escapeHtml(focusLabel)}</p>
       <p><strong>Notes:</strong> ${escapeHtml(payload.notes || '—')}</p>
       <p><a href="${escapeHtml(googleCalendarUrl)}">Add to Google Calendar</a></p>
@@ -484,7 +485,7 @@ export async function createMeetingBooking(
       <p>Hi ${escapeHtml(payload.name)},</p>
       <p><strong>Reference:</strong> ${escapeHtml(id)}</p>
       <p><strong>When:</strong> ${escapeHtml(payload.date)} at ${escapeHtml(payload.time)} IST (${payload.durationMinutes} min)</p>
-      <p><strong>Video Room:</strong> <a href="${escapeHtml(meetUrl)}">${escapeHtml(meetUrl)}</a></p>
+      <p><strong>Google Meet:</strong> <a href="${escapeHtml(meetUrl)}">${escapeHtml(meetUrl)}</a></p>
       <p><a href="${escapeHtml(googleCalendarUrl)}">Add to Google Calendar</a></p>
     </div>`,
   });

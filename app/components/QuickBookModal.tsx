@@ -210,7 +210,7 @@ export default function QuickBookModal({
                 </div>
 
                 <div className="rounded-2xl border border-[#f7b8cc]/25 bg-[#0b0a0d] p-4 space-y-2 text-xs font-mono">
-                  <p className="text-[#f7b8cc]">MEETING ROOM READY</p>
+                  <p className="text-[#f7b8cc]">GOOGLE MEET READY</p>
                   <a
                     href={confirmed.meetUrl}
                     target="_blank"
@@ -223,10 +223,18 @@ export default function QuickBookModal({
 
                 <div className="flex flex-wrap gap-2.5">
                   <a
-                    href={confirmed.googleCalendarUrl}
+                    href={confirmed.meetUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#f7b8cc] text-[#14090e] text-xs font-semibold hover:bg-white transition-colors"
+                  >
+                    <Video className="w-3.5 h-3.5" /> Open Google Meet
+                  </a>
+                  <a
+                    href={confirmed.googleCalendarUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-white/20 text-xs font-medium hover:border-[#f7b8cc] transition-colors"
                   >
                     <ExternalLink className="w-3.5 h-3.5" /> Google Calendar
                   </a>

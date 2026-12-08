@@ -302,7 +302,7 @@ export default function BookMeetingPage() {
                 <p className="font-medium mt-1">{PROFILE.email}</p>
               </div>
               <div className="sm:col-span-2 pt-2 border-t border-white/10">
-                <p className="font-mono text-[11px] text-[#f7b8cc] uppercase">Live Video Room</p>
+                <p className="font-mono text-[11px] text-[#f7b8cc] uppercase">Google Meet</p>
                 <a
                   href={confirmed.booking.meetUrl}
                   target="_blank"
@@ -321,7 +321,7 @@ export default function BookMeetingPage() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#f7b8cc] text-[#14090e] text-sm font-semibold hover:bg-[#faf7f8] transition-colors"
               >
-                <Video className="w-4 h-4" /> Open Video Room
+                <Video className="w-4 h-4" /> Open Google Meet
               </a>
               <a
                 href={confirmed.googleCalendarUrl}
