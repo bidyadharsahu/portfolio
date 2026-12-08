@@ -48,11 +48,20 @@ export default function QuickBookModal({
 
   useEffect(() => {
     if (!open) return;
+    const prevBody = document.body.style.overflow;
+    const prevHtml = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevBody;
+      document.documentElement.style.overflow = prevHtml;
+    };
   }, [open, onClose]);
 
   useEffect(() => {
@@ -151,7 +160,8 @@ export default function QuickBookModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-[920] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+          data-lenis-prevent="true"
+          className="fixed inset-0 z-[920] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overscroll-contain"
         >
           <motion.div
             initial={{ opacity: 0, y: 24, scale: 0.97 }}
@@ -159,10 +169,13 @@ export default function QuickBookModal({
             exit={{ opacity: 0, y: 16, scale: 0.97 }}
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
+            onWheel={(e) => e.stopPropagation()}
+            onTouchMove={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
             aria-label="Book a call with Bidyadhar Sahu"
-            className="w-full max-w-xl rounded-3xl border border-[#f7b8cc]/30 bg-[#141117] text-[#faf7f8] shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto"
+            data-lenis-prevent="true"
+            className="w-full max-w-xl rounded-3xl border border-[#f7b8cc]/30 bg-[#141117] text-[#faf7f8] shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto overscroll-contain"
           >
             <div className="flex items-center justify-between px-6 py-5 border-b border-white/10 bg-gradient-to-r from-[#3d0a19]/70 to-transparent">
               <div>

@@ -56,6 +56,7 @@ export function ProjectVisualCanvas({
       >
         {type === 'towing' && <TowingScene compact={compact} />}
         {type === 'mobility' && <MobilityScene />}
+        {type === 'netrikshop' && <NetrikShopScene compact={compact} />}
         {type === 'webar' && <WebARScene />}
         {type === 'qrmenu' && <QRMenuScene />}
         {type === 'blockchain' && <BlockchainScene />}
@@ -244,6 +245,69 @@ function MobilityScene() {
             ₹142
           </span>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function NetrikShopScene({ compact = false }: { compact?: boolean }) {
+  return (
+    <div
+      className={`relative w-full h-full flex items-center justify-center ${
+        compact ? 'px-4 pt-10 pb-3' : 'px-5 pt-12 pb-5 sm:px-7'
+      }`}
+    >
+      <div
+        className={`w-full max-w-[420px] rounded-2xl border border-[#f7b8cc]/25 bg-[#0b0a0d]/76 backdrop-blur-xl shadow-2xl flex flex-col justify-between relative overflow-hidden ${
+          compact ? 'p-3.5 gap-2.5' : 'p-5 gap-4'
+        }`}
+      >
+        <div className="flex items-center justify-between text-[10px] font-mono">
+          <span className="inline-flex items-center gap-1.5 text-[#faf7f8]">
+            <span className="w-2 h-2 rounded-full bg-[#f7b8cc] animate-pulse" />
+            NETRIK SHOP OS
+          </span>
+          <span className="px-2 py-0.5 rounded-full bg-[#6b122b] text-[#f7b8cc] border border-[#f7b8cc]/25">
+            AI WAITER • KTS
+          </span>
+        </div>
+
+        <div className="space-y-2">
+          <div className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-left">
+            <p className="text-[9px] font-mono text-[#918990]">GUEST • TABLE 07 (NO APP)</p>
+            <p className="text-[11px] text-[#faf7f8] mt-0.5">
+              &ldquo;Any gluten-free spicy starter?&rdquo;
+            </p>
+          </div>
+
+          <motion.div
+            animate={{ opacity: [0.8, 1, 0.8] }}
+            transition={{ duration: 2.8, repeat: Infinity }}
+            className="rounded-xl border border-[#f7b8cc]/30 bg-[#3d0a19]/65 px-3 py-2 text-left"
+          >
+            <p className="text-[9px] font-mono text-[#f7b8cc]">AI WAITER → KITCHEN #KTS-19</p>
+            <p className="text-[11px] text-[#faf7f8] mt-0.5">
+              Crisp Peri-Peri Paneer • Allergy tag synced
+            </p>
+          </motion.div>
+        </div>
+
+        {!compact && (
+          <div className="grid grid-cols-3 gap-2 text-center font-mono text-[9.5px]">
+            <div className="rounded-lg border border-white/10 bg-white/[0.03] py-1.5">
+              <p className="text-[#918990]">TABLES</p>
+              <p className="text-[#faf7f8] font-semibold">14 LIVE</p>
+            </div>
+            <div className="rounded-lg border border-white/10 bg-white/[0.03] py-1.5">
+              <p className="text-[#918990]">TENANTS</p>
+              <p className="text-[#f7b8cc] font-semibold">ISOLATED</p>
+            </div>
+            <div className="rounded-lg border border-white/10 bg-white/[0.03] py-1.5">
+              <p className="text-[#918990]">KTS SYNC</p>
+              <p className="text-[#faf7f8] font-semibold">REAL-TIME</p>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

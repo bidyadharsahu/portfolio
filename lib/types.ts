@@ -9,6 +9,7 @@ export type ProjectCategory =
 export type ProjectVisualType =
   | 'towing'
   | 'mobility'
+  | 'netrikshop'
   | 'webar'
   | 'qrmenu'
   | 'blockchain'
@@ -33,7 +34,7 @@ export interface ProjectItem {
   highlights: string[];
   tech: string[];
   liveUrl?: string;
-  fleetUrl?: string;
+  embeddable?: boolean;
   githubUrl?: string;
   visualType: ProjectVisualType;
   aspectClass: 'portrait' | 'landscape' | 'wide' | 'square';

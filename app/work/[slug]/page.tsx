@@ -68,33 +68,29 @@ export default function CaseStudyPage({ params }: { params: { slug: string } }) 
             <div className="flex flex-wrap gap-3">
               {project.liveUrl && (
                 <>
-                  <button
-                    type="button"
-                    onClick={() => setLiveMode((v) => !v)}
-                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#f7b8cc] text-[#14090e] text-sm font-semibold hover:bg-[#faf7f8] transition-colors"
-                  >
-                    <Eye className="w-4 h-4" />
-                    {liveMode ? 'Show Visual Architecture' : 'Interactive Live Preview'}
-                  </button>
+                  {project.embeddable !== false && (
+                    <button
+                      type="button"
+                      onClick={() => setLiveMode((v) => !v)}
+                      className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#f7b8cc] text-[#14090e] text-sm font-semibold hover:bg-[#faf7f8] transition-colors"
+                    >
+                      <Eye className="w-4 h-4" />
+                      {liveMode ? 'Show Visual Architecture' : 'Interactive Live Preview'}
+                    </button>
+                  )}
                   <a
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-[var(--pm-border)] text-sm font-medium hover:border-[#f7b8cc] transition-colors"
+                    className={`inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-sm transition-colors ${
+                      project.embeddable === false
+                        ? 'bg-[#f7b8cc] text-[#14090e] font-semibold hover:bg-[#faf7f8]'
+                        : 'border border-[var(--pm-border)] font-medium hover:border-[#f7b8cc]'
+                    }`}
                   >
                     Open Live Site <ArrowUpRight className="w-4 h-4" />
                   </a>
                 </>
-              )}
-              {project.fleetUrl && (
-                <a
-                  href={project.fleetUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-[var(--pm-border)] text-sm font-medium hover:border-[#f7b8cc] transition-colors"
-                >
-                  Fleet Console <ArrowUpRight className="w-4 h-4" />
-                </a>
               )}
               {project.githubUrl && (
                 <a
@@ -112,13 +108,13 @@ export default function CaseStudyPage({ params }: { params: { slug: string } }) 
 
         {/* Full-bleed Case Media / Interactive Live Iframe */}
         <section className="rounded-3xl overflow-hidden border border-[var(--pm-border)] bg-[#110d13] shadow-2xl">
-          {liveMode && project.liveUrl ? (
+          {liveMode && project.liveUrl && project.embeddable !== false ? (
             <div className="w-full h-[72vh]">
               <iframe
                 src={project.liveUrl}
                 title={`${project.title} interactive demo`}
                 className="w-full h-full border-0"
-                sandbox="allow-scripts allow-same-origin allow-forms"
+                sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
               />
             </div>
           ) : (

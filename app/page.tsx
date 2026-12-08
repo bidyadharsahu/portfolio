@@ -566,17 +566,6 @@ function ProjectCard({
                 Live <ArrowUpRight className="w-3 h-3" />
               </a>
             )}
-            {project.fleetUrl && (
-              <a
-                href={project.fleetUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={`${project.title} fleet console`}
-                className="inline-flex items-center gap-0.5 font-mono text-[11px] hover:text-[#f7b8cc] transition-colors"
-              >
-                Fleet <ArrowUpRight className="w-3 h-3" />
-              </a>
-            )}
             {project.githubUrl && (
               <a
                 href={project.githubUrl}

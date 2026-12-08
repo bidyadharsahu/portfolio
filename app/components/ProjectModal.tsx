@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Eye, X } from 'lucide-react';
@@ -22,6 +22,28 @@ export default function ProjectModal({
     onClose();
   };
 
+  useEffect(() => {
+    if (!project) return;
+    const prevBody = document.body.style.overflow;
+    const prevHtml = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLivePreview(false);
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevBody;
+      document.documentElement.style.overflow = prevHtml;
+    };
+  }, [project, onClose]);
+
   return (
     <AnimatePresence>
       {project && (
@@ -30,7 +52,8 @@ export default function ProjectModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={handleClose}
-          className="fixed inset-0 z-[900] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
+          data-lenis-prevent="true"
+          className="fixed inset-0 z-[900] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overscroll-contain"
         >
           <motion.div
             initial={{ opacity: 0, y: 24, scale: 0.97 }}
@@ -38,11 +61,17 @@ export default function ProjectModal({
             exit={{ opacity: 0, y: 18, scale: 0.97 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className={`w-full max-h-[90vh] overflow-y-auto rounded-3xl border border-[var(--pm-border)] bg-[#141117] text-[#faf7f8] shadow-2xl ${
+            onWheel={(e) => e.stopPropagation()}
+            onTouchMove={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={project.title}
+            data-lenis-prevent="true"
+            className={`w-full max-h-[90vh] overflow-y-auto overscroll-contain rounded-3xl border border-[var(--pm-border)] bg-[#141117] text-[#faf7f8] shadow-2xl ${
               livePreview ? 'max-w-6xl' : 'max-w-3xl'
             }`}
           >
-            {livePreview && project.liveUrl ? (
+            {livePreview && project.liveUrl && project.embeddable !== false ? (
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-white/10">
                   <div className="flex items-center gap-3">
@@ -85,7 +114,7 @@ export default function ProjectModal({
                     src={project.liveUrl}
                     title={`${project.title} live preview`}
                     className="w-full h-full border-0 rounded-b-3xl"
-                    sandbox="allow-scripts allow-same-origin allow-forms"
+                    sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
                   />
                 </div>
               </div>
@@ -174,13 +203,15 @@ export default function ProjectModal({
                     </Link>
                     {project.liveUrl && (
                       <>
-                        <button
-                          type="button"
-                          onClick={() => setLivePreview(true)}
-                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#f7b8cc]/40 text-sm font-medium text-[#f7b8cc] hover:bg-[#f7b8cc]/10 transition-colors"
-                        >
-                          <Eye className="w-4 h-4" /> Interactive Preview
-                        </button>
+                        {project.embeddable !== false && (
+                          <button
+                            type="button"
+                            onClick={() => setLivePreview(true)}
+                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#f7b8cc]/40 text-sm font-medium text-[#f7b8cc] hover:bg-[#f7b8cc]/10 transition-colors"
+                          >
+                            <Eye className="w-4 h-4" /> Interactive Preview
+                          </button>
+                        )}
                         <a
                           href={project.liveUrl}
                           target="_blank"
@@ -190,16 +221,6 @@ export default function ProjectModal({
                           Open Live Site <ArrowUpRight className="w-4 h-4" />
                         </a>
                       </>
-                    )}
-                    {project.fleetUrl && (
-                      <a
-                        href={project.fleetUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#f7b8cc]/35 text-sm font-medium text-[#f7b8cc] hover:bg-[#f7b8cc]/10 transition-colors"
-                      >
-                        Fleet Console <ArrowUpRight className="w-4 h-4" />
-                      </a>
                     )}
                     {project.githubUrl && (
                       <a

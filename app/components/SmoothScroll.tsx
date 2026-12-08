@@ -18,6 +18,11 @@ export default function SmoothScroll() {
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       touchMultiplier: 1.4,
+      prevent: (node) =>
+        Boolean(
+          node?.closest?.('[data-lenis-prevent], [role="dialog"]') ||
+            document.body.style.overflow === 'hidden'
+        ),
     });
 
     lenis.on('scroll', ScrollTrigger.update);
