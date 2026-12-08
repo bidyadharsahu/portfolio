@@ -1,6 +1,7 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import crypto from 'crypto';
 import nodemailer from 'nodemailer';
 import { createClient } from '@supabase/supabase-js';
 import type { MeetingBookingPayload, MeetingBookingRecord, MeetingSlot } from './types';
@@ -66,13 +67,28 @@ function toIcsTimestamp(date: Date): string {
   return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
 }
 
-export function buildMeetUrl(): string {
+export function buildRoomSlug(bookingId: string, seed = ''): string {
+  const token = crypto
+    .createHash('sha256')
+    .update(`${bookingId}:${seed}:${PROFILE.email}`)
+    .digest('hex')
+    .slice(0, 8);
+  const cleanId = bookingId.toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^bs/, '');
+  return `bs-${cleanId || 'call'}-${token}`;
+}
+
+export function buildMeetUrl(bookingId?: string, siteOrigin?: string, seed = ''): string {
   const configured =
     process.env.GOOGLE_MEET_LINK?.trim() || process.env.NEXT_PUBLIC_MEETING_LINK?.trim();
   if (configured && configured.startsWith('http')) {
     return configured;
   }
-  return 'https://meet.google.com/new';
+  const base = (siteOrigin || process.env.NEXT_PUBLIC_SITE_URL || 'https://bidyadhar.me').replace(
+    /\/$/,
+    ''
+  );
+  const room = buildRoomSlug(bookingId || 'session', seed);
+  return `${base}/meet/${room}`;
 }
 
 export function buildWhatsappUrl(booking: {
@@ -384,7 +400,8 @@ async function notifyPortfolioOwner(
 }
 
 export async function createMeetingBooking(
-  payload: MeetingBookingPayload
+  payload: MeetingBookingPayload,
+  siteOrigin?: string
 ): Promise<{
   booking?: MeetingBookingRecord;
   emailSent?: boolean;
@@ -402,7 +419,7 @@ export async function createMeetingBooking(
   }
 
   const id = `BS-${Date.now().toString(36).toUpperCase()}`;
-  const meetUrl = buildMeetUrl();
+  const meetUrl = buildMeetUrl(id, siteOrigin, `${payload.date}:${payload.time}:${payload.email}`);
   const googleCalendarUrl = buildGoogleCalendarUrl({ ...payload, id, meetUrl });
   const whatsappUrl = buildWhatsappUrl({
     id,
@@ -464,7 +481,7 @@ export async function createMeetingBooking(
       `When: ${payload.date} at ${payload.time} IST (${payload.durationMinutes} min, client tz: ${payload.timezone})`,
       `Type: ${payload.meetingType}`,
       `Focus: ${focusLabel}`,
-      `Google Meet: ${meetUrl}`,
+      `Meeting Link: ${meetUrl}`,
       `Agenda: ${payload.notes || 'None provided'}`,
     ]
       .filter(Boolean)
@@ -475,7 +492,7 @@ export async function createMeetingBooking(
       <p><strong>Guest:</strong> ${escapeHtml(payload.name)} (${escapeHtml(payload.email)})</p>
       <p><strong>Phone:</strong> ${escapeHtml(payload.phone || 'Not provided')}</p>
       <p><strong>When:</strong> ${escapeHtml(payload.date)} at ${escapeHtml(payload.time)} IST (${payload.durationMinutes} min · ${escapeHtml(payload.timezone)})</p>
-      <p><strong>Google Meet:</strong> <a href="${escapeHtml(meetUrl)}">${escapeHtml(meetUrl)}</a></p>
+      <p><strong>Join Same Meeting Room:</strong> <a href="${escapeHtml(meetUrl)}">${escapeHtml(meetUrl)}</a></p>
       <p><strong>Focus:</strong> ${escapeHtml(focusLabel)}</p>
       <p><strong>Notes:</strong> ${escapeHtml(payload.notes || '—')}</p>
       <p><a href="${escapeHtml(googleCalendarUrl)}">Add to Google Calendar</a></p>
@@ -485,7 +502,7 @@ export async function createMeetingBooking(
       <p>Hi ${escapeHtml(payload.name)},</p>
       <p><strong>Reference:</strong> ${escapeHtml(id)}</p>
       <p><strong>When:</strong> ${escapeHtml(payload.date)} at ${escapeHtml(payload.time)} IST (${payload.durationMinutes} min)</p>
-      <p><strong>Google Meet:</strong> <a href="${escapeHtml(meetUrl)}">${escapeHtml(meetUrl)}</a></p>
+      <p><strong>Join Same Meeting Room:</strong> <a href="${escapeHtml(meetUrl)}">${escapeHtml(meetUrl)}</a></p>
       <p><a href="${escapeHtml(googleCalendarUrl)}">Add to Google Calendar</a></p>
     </div>`,
   });

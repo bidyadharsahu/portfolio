@@ -52,19 +52,28 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Please select a valid time slot.' }, { status: 400 });
     }
 
-    const result = await createMeetingBooking({
-      name,
-      email,
-      phone,
-      company,
-      meetingType,
-      durationMinutes,
-      date,
-      time,
-      timezone,
-      projectFocus,
-      notes,
-    });
+    const fwdHost = request.headers.get('x-forwarded-host') || request.headers.get('host');
+    const fwdProto = request.headers.get('x-forwarded-proto') || 'https';
+    const origin = fwdHost
+      ? `${fwdHost.includes('localhost') || fwdHost.startsWith('127.') ? 'http' : fwdProto}://${fwdHost}`
+      : request.nextUrl.origin;
+
+    const result = await createMeetingBooking(
+      {
+        name,
+        email,
+        phone,
+        company,
+        meetingType,
+        durationMinutes,
+        date,
+        time,
+        timezone,
+        projectFocus,
+        notes,
+      },
+      origin
+    );
 
     if (result.error || !result.booking) {
       return NextResponse.json(
