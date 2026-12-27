@@ -172,7 +172,7 @@ export function buildIcsContent(booking: {
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:${booking.id}@bidyadharsahu.tech`,
+    `UID:${booking.id}@bidyadhar.me`,
     `DTSTAMP:${toIcsTimestamp(new Date())}`,
     `DTSTART:${toIcsTimestamp(start)}`,
     `DTEND:${toIcsTimestamp(end)}`,

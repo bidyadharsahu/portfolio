@@ -22,9 +22,9 @@ export default function AboutPage() {
               <span className="text-[#f7b8cc]">AI, web, cloud, Web3 &amp; AR</span>.
             </h1>
             <p className="text-base sm:text-lg font-light text-[var(--pm-muted)] leading-relaxed max-w-2xl">
-              I&apos;m Bidyadhar Sahu — a Computer Science engineer based in {PROFILE.location},
-              building production systems across Next.js, AWS, Azure, OCI Generative AI, Solidity
-              smart contracts, and browser-native WebAR.
+              I&apos;m Bidyadhar Sahu (Bidya) — a Computer Science engineer based in{' '}
+              {PROFILE.location}, India, building production systems across Next.js, AWS, Azure, OCI
+              Generative AI, Solidity smart contracts, and browser-native WebAR.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-[var(--pm-muted)]">

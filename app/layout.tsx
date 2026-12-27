@@ -13,6 +13,7 @@ import PerimeterChrome from './components/PerimeterChrome';
 import PageTransition from './components/PageTransition';
 import EdgeGlass from './components/EdgeGlass';
 import NewYearCelebration from './components/NewYearCelebration';
+import { buildRootJsonLd, SEO_KEYWORDS, SITE_URL } from '@/lib/seo';
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
@@ -27,19 +28,70 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Bidyadhar Sahu — AI-Creative & Full-Stack Product Engineer',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'Bidyadhar Sahu (Bidya) — AI-Creative, Full-Stack & Cloud Engineer | India',
+    template: '%s | Bidyadhar Sahu — bidyadhar.me',
+  },
   description:
-    'Bidyadhar Sahu — AI-Creative, Full-Stack, Cloud, Blockchain & WebAR engineer crafting interactive digital products from Debagarh, Odisha.',
-  keywords: [
-    'Bidyadhar Sahu',
-    'Full-Stack Developer',
-    'Cloud Architect',
-    'Blockchain Developer',
-    'WebAR',
-    'Next.js',
-    'AWS',
-    'Portfolio',
-  ],
+    'Official website of Bidyadhar Sahu (Bidya) — AI-Creative, Full-Stack, Cloud & Blockchain Product Engineer in Debagarh, Odisha, India. Builder of MiTow, Netrik Shop, Namaste Rides & NetrikXR.',
+  keywords: SEO_KEYWORDS,
+  authors: [{ name: 'Bidyadhar Sahu', url: SITE_URL }],
+  creator: 'Bidyadhar Sahu',
+  publisher: 'Bidyadhar Sahu',
+  category: 'Technology',
+  alternates: {
+    canonical: '/',
+    languages: {
+      'en-IN': '/',
+      en: '/',
+    },
+  },
+  openGraph: {
+    type: 'profile',
+    locale: 'en_IN',
+    url: SITE_URL,
+    siteName: 'Bidyadhar Sahu — bidyadhar.me',
+    title: 'Bidyadhar Sahu (Bidya) — AI-Creative, Full-Stack & Cloud Engineer',
+    description:
+      'Official portfolio of Bidyadhar Sahu (Bidya) from Odisha, India — Cloud, Next.js, AI, Web3 & WebAR product engineering.',
+    firstName: 'Bidyadhar',
+    lastName: 'Sahu',
+    username: 'bidyadharsahu',
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'Bidyadhar Sahu (Bidya) — AI-Creative, Full-Stack & Cloud Engineer in India',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Bidyadhar Sahu (Bidya) — AI-Creative, Full-Stack & Cloud Engineer',
+    description:
+      'Official portfolio of Bidyadhar Sahu (Bidya) in India — MiTow, Netrik Shop, Namaste Rides & NetrikXR.',
+    images: ['/og-image.png'],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? {
+        verification: {
+          google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+        },
+      }
+    : {}),
 };
 
 export default function RootLayout({
@@ -47,12 +99,18 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const rootJsonLd = buildRootJsonLd();
+
   return (
     <html
-      lang="en"
+      lang="en-IN"
       className={`${dmSans.variable} ${jetbrainsMono.variable}`}
     >
       <body className="font-sans antialiased selection:bg-[#f7b8cc] selection:text-[#14090e]">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(rootJsonLd) }}
+        />
         <SmoothScroll />
         <Preloader />
         <PageTransition />

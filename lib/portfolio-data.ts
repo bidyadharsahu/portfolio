@@ -18,10 +18,11 @@ export const PROFILE = {
   timezone: 'Asia/Kolkata',
   established: 'EST — 2027',
   resumePath: '/BidyadharResume.pdf',
-  website: 'https://bidyadharsahu.tech',
+  website: 'https://bidyadhar.me',
   socials: {
     github: 'https://github.com/bidyadharsahu',
     linkedin: 'https://in.linkedin.com/in/bidyadhar-sahu',
+    medium: 'https://medium.com/@bidyadhar.sahu.cse.2022',
   },
 };
 

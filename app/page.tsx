@@ -117,7 +117,7 @@ export default function HomePage() {
       <section className="relative pt-32 sm:pt-40 pb-8 sm:pb-12">
         <div className="pm-container flex flex-col items-center text-center">
           <h1 className="sr-only">
-            Bidyadhar Sahu — AI-Creative, Full-Stack, Cloud, Blockchain &amp; WebAR Engineer
+            Bidyadhar Sahu (Bidya) — AI-Creative, Full-Stack, Cloud, Blockchain &amp; WebAR Engineer in India
           </h1>
 
           {/* Pointer-reactive multi-channel SVG wordmark (scaled like Playmaker) */}

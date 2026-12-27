@@ -48,7 +48,7 @@ export default function IdentityGlassCard({
           <div className="relative w-full h-full rounded-full overflow-hidden bg-[#0e0b10]">
             <Image
               src="/bidyadhar-portrait-bw.png"
-              alt="Bidyadhar Sahu"
+              alt="Bidyadhar Sahu (Bidya) — Full-Stack and Cloud Engineer in India"
               fill
               sizes="140px"
               className="object-cover object-top scale-[1.04] grayscale contrast-[1.08] brightness-[0.98]"
