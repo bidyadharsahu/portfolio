@@ -4,7 +4,9 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Sparkles } from 'lucide-react';
 import { PROFILE } from '@/lib/portfolio-data';
+import { triggerFirecrackers, useNewYearFestival } from '@/lib/new-year';
 import { BidyadharMonogram, BrandLogo } from '../TechLogos';
 
 const NAV_ITEMS = [
@@ -34,6 +36,7 @@ export default function Navbar() {
   const [scrolledPastMid, setScrolledPastMid] = useState(false);
   const [scrolledPastMark, setScrolledPastMark] = useState(false);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const festival = useNewYearFestival();
 
   useEffect(() => {
     const onScroll = () => {
@@ -62,18 +65,20 @@ export default function Navbar() {
     };
   }, [menuOpen]);
 
+  const showHeaderCountdown = festival.active && scrolledPastMid && !menuOpen;
+
   return (
     <>
       <header
         className={`fixed top-0 left-0 right-0 z-[800] transition-all duration-300 ${
           menuOpen
             ? 'py-6 text-[#14090e]'
-            : scrolledPastMark
+            : scrolledPastMark || showHeaderCountdown
             ? 'py-4 bg-[#0b0a0d]/85 backdrop-blur-xl border-b border-[var(--pm-border)] text-[#faf7f8]'
             : 'py-6 sm:py-8 pm-nav-difference'
         }`}
       >
-        <div className="pm-nav-container grid grid-cols-[1fr_auto] md:grid-cols-[1.15fr_1.15fr_1fr_auto] items-start gap-4">
+        <div className="pm-nav-container grid grid-cols-[auto_1fr_auto] md:grid-cols-[1.15fr_1.15fr_1fr_auto] items-center md:items-start gap-3 md:gap-4">
           {/* Col 1: Geometric Flag Monogram Logo */}
           <div className="flex items-center">
             <Link
@@ -89,33 +94,95 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* Col 2: Playmaker center-left positioning */}
-          <div
-            className={`hidden md:block text-[11px] leading-[1.4] font-light tracking-[-0.01em] max-w-[200px] transition-opacity duration-300 ${
-              scrolledPastMid && !menuOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'
-            }`}
-          >
-            AI-Creative, Cloud, Web3
-            <br />
-            &amp; Spatial Product Studio
+          {/* Mobile Scrolled New Year Header Countdown (auto-disappears Jan 15, 2027) */}
+          <div className="flex md:hidden justify-center min-w-0">
+            <AnimatePresence>
+              {showHeaderCountdown && (
+                <motion.div
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.25 }}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#f7b8cc]/30 bg-[#141117]/90 font-mono text-[10px] text-[#faf7f8] max-w-full"
+                >
+                  <span className="text-[#f7b8cc] font-semibold">
+                    {festival.isNewYear
+                      ? '2027 ✨'
+                      : `${festival.countdown.d}d:${festival.countdown.h}h:${festival.countdown.m}m:${festival.countdown.sec}s`}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => triggerFirecrackers(5)}
+                    aria-label="Launch firecrackers"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#6b122b] text-[#faf7f8] hover:bg-[#921b3d] transition-colors"
+                  >
+                    <Sparkles className="w-2.5 h-2.5 text-[#f7b8cc]" />
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
-          {/* Col 3: Playmaker center-right direct contact */}
-          <div
-            className={`hidden lg:flex flex-col text-[11px] leading-[1.4] font-light transition-opacity duration-300 ${
-              scrolledPastMid && !menuOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'
-            }`}
-          >
-            <a
-              href={`mailto:${PROFILE.email}`}
-              className="hover:opacity-65 transition-opacity truncate max-w-[240px]"
+          {/* Col 2 + Col 3: Permanent Header Metadata (at scroll top / non-festival) OR Scrolled New Year 2027 Countdown Dock */}
+          {showHeaderCountdown ? (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="hidden md:flex md:col-span-2 items-center justify-center"
             >
-              {PROFILE.email}
-            </a>
-            <a href={PROFILE.phoneHref} className="hover:opacity-65 transition-opacity mt-0.5">
-              {PROFILE.phone}
-            </a>
-          </div>
+              <div className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full border border-[#f7b8cc]/28 bg-[#141117]/90 shadow-lg font-mono text-[11px]">
+                <span className="inline-flex items-center gap-1.5 text-[#f7b8cc] uppercase tracking-[0.16em]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#f7b8cc] animate-pulse" />
+                  {festival.isNewYear ? 'HAPPY NEW YEAR 2027' : '2027'}
+                </span>
+
+                {!festival.isNewYear && (
+                  <span className="text-[#faf7f8] font-semibold tabular-nums tracking-wider">
+                    {festival.countdown.d}d : {festival.countdown.h}h : {festival.countdown.m}m :{' '}
+                    {festival.countdown.sec}s
+                  </span>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => triggerFirecrackers(5)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#6b122b] border border-[#f7b8cc]/30 text-[10px] text-[#faf7f8] hover:bg-[#921b3d] transition-colors"
+                >
+                  <Sparkles className="w-3 h-3 text-[#f7b8cc]" /> Firecrackers
+                </button>
+              </div>
+            </motion.div>
+          ) : (
+            <>
+              {/* Col 2: Playmaker center-left positioning */}
+              <div
+                className={`hidden md:block text-[11px] leading-[1.4] font-light tracking-[-0.01em] max-w-[200px] transition-opacity duration-300 ${
+                  scrolledPastMid && !menuOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'
+                }`}
+              >
+                AI-Creative, Cloud, Web3
+                <br />
+                &amp; Spatial Product Studio
+              </div>
+
+              {/* Col 3: Playmaker center-right direct contact */}
+              <div
+                className={`hidden lg:flex flex-col text-[11px] leading-[1.4] font-light transition-opacity duration-300 ${
+                  scrolledPastMid && !menuOpen ? 'opacity-0 pointer-events-none' : 'opacity-100'
+                }`}
+              >
+                <a
+                  href={`mailto:${PROFILE.email}`}
+                  className="hover:opacity-65 transition-opacity truncate max-w-[240px]"
+                >
+                  {PROFILE.email}
+                </a>
+                <a href={PROFILE.phoneHref} className="hover:opacity-65 transition-opacity mt-0.5">
+                  {PROFILE.phone}
+                </a>
+              </div>
+            </>
+          )}
 
           {/* Col 4: Playmaker 3-line / Circle-X toggle */}
           <div className="flex items-center justify-end">
