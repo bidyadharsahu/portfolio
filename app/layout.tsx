@@ -12,6 +12,7 @@ import Preloader from './components/Preloader';
 import PerimeterChrome from './components/PerimeterChrome';
 import PageTransition from './components/PageTransition';
 import EdgeGlass from './components/EdgeGlass';
+import NewYearCelebration from './components/NewYearCelebration';
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
@@ -72,6 +73,7 @@ export default function RootLayout({
           <Navbar />
           <EdgeGlass />
           <PerimeterChrome />
+          <NewYearCelebration />
           <main className="flex-grow">{children}</main>
           <Footer />
         </div>

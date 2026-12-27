@@ -130,6 +130,7 @@ export default function Preloader() {
           currentPhase = 'fade';
           setPhase('fade');
           document.documentElement.style.overflow = '';
+          window.dispatchEvent(new Event('bs:preloader-done'));
           setVisible(false);
           return;
         }
