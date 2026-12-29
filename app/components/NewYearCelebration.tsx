@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { PenTool, Snowflake, Sparkles, X } from 'lucide-react';
+import { AnimatePresence, motion, useMotionValue } from 'framer-motion';
+import { GripHorizontal, PenTool, Snowflake, Sparkles, X } from 'lucide-react';
 import { triggerFirecrackers, useNewYearFestival } from '@/lib/new-year';
 
 interface SnowFlake {
@@ -54,16 +54,42 @@ export default function NewYearCelebration() {
   const { active: isActive, isNewYear, countdown } = useNewYearFestival();
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const dragBoundsRef = useRef<HTMLDivElement>(null);
+  const cardWrapperRef = useRef<HTMLDivElement>(null);
   const rocketsRef = useRef<Rocket[]>([]);
   const sparksRef = useRef<Spark[]>([]);
   const doodlesRef = useRef<DoodleNode[]>([]);
   const lastDoodlePtRef = useRef<{ x: number; y: number } | null>(null);
+
+  const cardX = useMotionValue(0);
+  const cardY = useMotionValue(0);
 
   const [snowEnabled, setSnowEnabled] = useState(true);
   const [scrolledPast, setScrolledPast] = useState(false);
   const [manuallyDismissed, setManuallyDismissed] = useState(false);
   const [entranceReady, setEntranceReady] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [isDraggingCard, setIsDraggingCard] = useState(false);
+
+  const clampCardToBounds = useCallback(() => {
+    const boundsEl = dragBoundsRef.current;
+    const cardEl = cardWrapperRef.current;
+    if (!boundsEl || !cardEl) return;
+
+    const bounds = boundsEl.getBoundingClientRect();
+    const rect = cardEl.getBoundingClientRect();
+    let dx = 0;
+    let dy = 0;
+
+    if (rect.left < bounds.left) dx = bounds.left - rect.left;
+    else if (rect.right > bounds.right) dx = bounds.right - rect.right;
+
+    if (rect.top < bounds.top) dy = bounds.top - rect.top;
+    else if (rect.bottom > bounds.bottom) dy = bounds.bottom - rect.bottom;
+
+    if (dx !== 0) cardX.set(cardX.get() + dx);
+    if (dy !== 0) cardY.set(cardY.get() + dy);
+  }, [cardX, cardY]);
 
   const spawnBurst = useCallback((bx: number, by: number, count = 46) => {
     const baseColor = FIRECRACKER_PALETTE[Math.floor(Math.random() * FIRECRACKER_PALETTE.length)];
@@ -129,8 +155,12 @@ export default function NewYearCelebration() {
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    window.addEventListener('resize', clampCardToBounds);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', clampCardToBounds);
+    };
+  }, [clampCardToBounds]);
 
   // Listen to global Firecrackers trigger (from either bottom card or scrolled Header dock)
   useEffect(() => {
@@ -367,7 +397,13 @@ export default function NewYearCelebration() {
     };
     const onDown = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target?.closest('a, button, input, textarea, [role="button"], [role="dialog"]')) return;
+      if (
+        target?.closest(
+          'a, button, input, textarea, [role="button"], [role="dialog"], [data-ny-card="true"]'
+        )
+      ) {
+        return;
+      }
       spawnBurst(e.clientX, e.clientY, 34);
     };
 
@@ -380,9 +416,15 @@ export default function NewYearCelebration() {
     };
   }, [isActive, reducedMotion, spawnBurst]);
 
-  if (!isActive) return null;
+  const showFloatingCard = isActive && entranceReady && !scrolledPast && !manuallyDismissed;
 
-  const showFloatingCard = entranceReady && !scrolledPast && !manuallyDismissed;
+  useEffect(() => {
+    if (!showFloatingCard) return;
+    const raf = requestAnimationFrame(clampCardToBounds);
+    return () => cancelAnimationFrame(raf);
+  }, [showFloatingCard, clampCardToBounds]);
+
+  if (!isActive) return null;
 
   return (
     <>
@@ -523,126 +565,179 @@ export default function NewYearCelebration() {
         </svg>
       </motion.div>
 
-      {/* Floating Frosted Obsidian-Glass New Year Wish Card (Visible at Top, Auto-Disappears on Scroll into Navbar) */}
-      <AnimatePresence>
-        {showFloatingCard && (
-          <div className="fixed bottom-4 left-4 sm:bottom-20 sm:left-[3.8125vw] z-[55] max-w-[calc(100vw-5.75rem)] sm:max-w-[348px]">
-            <motion.aside
+      {/* Floating Movable Frosted Obsidian-Glass New Year Wish Card (Visible at Top, Auto-Disappears on Scroll into Navbar) */}
+      <div
+        ref={dragBoundsRef}
+        className="fixed top-[72px] sm:top-[84px] right-3 bottom-3 left-3 sm:right-4 sm:bottom-4 sm:left-4 z-[55] pointer-events-none"
+      >
+        <AnimatePresence>
+          {showFloatingCard && (
+            <motion.div
               key="ny-card"
-              aria-label="New Year 2027 Celebration"
-              initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, y: -16, scale: 0.96, filter: 'blur(6px)' }}
+              ref={cardWrapperRef}
+              drag
+              dragConstraints={dragBoundsRef}
+              dragElastic={0.08}
+              dragMomentum={false}
+              whileDrag={{ scale: 1.02 }}
+              onDragStart={() => setIsDraggingCard(true)}
+              onDragEnd={() => {
+                setIsDraggingCard(false);
+                clampCardToBounds();
+              }}
+              style={{ x: cardX, y: cardY }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
               transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
-              className="tbs-glass rounded-2xl p-3.5 sm:p-5 space-y-2.5 sm:space-y-3.5 relative overflow-hidden"
+              className="pointer-events-auto absolute bottom-1 left-1 sm:bottom-16 sm:left-[max(0px,calc(3.8125vw-1rem))] w-[min(348px,calc(100vw-5.75rem))] sm:w-[348px] touch-none select-none cursor-grab active:cursor-grabbing"
             >
-              <div className="grain-overlay absolute inset-0 opacity-40" />
-
-              {/* Decorative hand-drawn doodle flourish inside card corner */}
-              <svg
-                viewBox="0 0 90 48"
-                fill="none"
-                className="absolute -top-1 right-7 w-20 h-11 opacity-35 pointer-events-none"
-                aria-hidden="true"
+              <motion.aside
+                aria-label="New Year 2027 Celebration"
+                data-ny-card="true"
+                initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 18, filter: 'blur(6px)' }}
+                animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, filter: 'blur(0px)' }}
+                exit={
+                  reducedMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: -16, scale: 0.96, filter: 'blur(6px)' }
+                }
+                transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+                className={`group tbs-glass rounded-2xl p-3.5 sm:p-5 space-y-2.5 sm:space-y-3.5 relative overflow-hidden transition-[border-color,box-shadow] duration-200 ${
+                  isDraggingCard
+                    ? 'border-[#f7b8cc]/55 shadow-[0_22px_50px_rgba(20,9,14,0.7),0_0_24px_rgba(247,184,204,0.2)]'
+                    : ''
+                }`}
               >
-                <motion.path
-                  d="M8 38 C22 10, 44 36, 56 16 C64 4, 78 14, 82 26"
-                  stroke="#f7b8cc"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  initial={{ pathLength: 0 }}
-                  animate={{ pathLength: 1 }}
-                  transition={{ duration: 1.4, ease: 'easeOut' }}
-                />
-                <circle cx="82" cy="26" r="2" fill="#faf7f8" />
-                <circle cx="30" cy="14" r="1.5" fill="#f7b8cc" />
-              </svg>
+                <div className="grain-overlay absolute inset-0 opacity-40" />
 
-              {/* Header */}
-              <div className="relative z-10 flex items-start justify-between gap-3">
-                <div className="space-y-0.5 sm:space-y-1">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#f7b8cc]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#f7b8cc] animate-pulse" />
-                    {isNewYear ? 'HAPPY NEW YEAR' : 'NEW YEAR 2027'}
+                {/* Top pill drag handle */}
+                <div
+                  className="relative z-10 flex justify-center -mt-1.5 mb-0.5 pointer-events-none"
+                  aria-hidden="true"
+                >
+                  <span
+                    className={`h-1 w-9 rounded-full transition-colors duration-200 ${
+                      isDraggingCard
+                        ? 'bg-[#f7b8cc]/85'
+                        : 'bg-white/20 group-hover:bg-[#f7b8cc]/55'
+                    }`}
+                  />
+                </div>
+
+                {/* Decorative hand-drawn doodle flourish inside card corner */}
+                <svg
+                  viewBox="0 0 90 48"
+                  fill="none"
+                  className="absolute -top-1 right-7 w-20 h-11 opacity-35 pointer-events-none"
+                  aria-hidden="true"
+                >
+                  <motion.path
+                    d="M8 38 C22 10, 44 36, 56 16 C64 4, 78 14, 82 26"
+                    stroke="#f7b8cc"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    initial={{ pathLength: 0 }}
+                    animate={{ pathLength: 1 }}
+                    transition={{ duration: 1.4, ease: 'easeOut' }}
+                  />
+                  <circle cx="82" cy="26" r="2" fill="#faf7f8" />
+                  <circle cx="30" cy="14" r="1.5" fill="#f7b8cc" />
+                </svg>
+
+                {/* Header */}
+                <div className="relative z-10 flex items-start justify-between gap-3">
+                  <div className="space-y-0.5 sm:space-y-1">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#f7b8cc]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#f7b8cc] animate-pulse" />
+                      {isNewYear ? 'HAPPY NEW YEAR' : 'NEW YEAR 2027'}
+                      <GripHorizontal
+                        className="w-3 h-3 text-[#f7b8cc]/60 group-hover:text-[#f7b8cc] transition-colors"
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <h2 className="text-sm sm:text-lg font-normal tracking-tight text-[#faf7f8]">
+                      {isNewYear
+                        ? 'Welcome to 2027 — Build Bold ✨'
+                        : 'Wishing You a Brilliant 2027 ✨'}
+                    </h2>
+                  </div>
+
+                  <button
+                    type="button"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={() => setManuallyDismissed(true)}
+                    aria-label="Hide New Year greeting card"
+                    className="w-7 h-7 rounded-full border border-white/15 flex items-center justify-center text-[#918990] hover:text-[#faf7f8] hover:border-[#f7b8cc] transition-colors shrink-0 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                {/* Countdown before Jan 1, or festive note */}
+                {!isNewYear ? (
+                  <div className="relative z-10 grid grid-cols-4 gap-1.5 text-center font-mono">
+                    {[
+                      { v: countdown.d, l: 'DAYS' },
+                      { v: countdown.h, l: 'HRS' },
+                      { v: countdown.m, l: 'MIN' },
+                      { v: countdown.sec, l: 'SEC' },
+                    ].map((item) => (
+                      <div
+                        key={item.l}
+                        className="rounded-xl border border-white/10 bg-white/[0.04] py-1 sm:py-1.5"
+                      >
+                        <p className="text-xs sm:text-sm font-semibold text-[#faf7f8] tabular-nums">
+                          {item.v}
+                        </p>
+                        <p className="text-[8.5px] text-[#918990] tracking-wider">{item.l}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="relative z-10 text-xs text-[#918990] leading-relaxed">
+                    Cheers to fearless engineering, clean launches &amp; new milestones together in 2027.
+                  </p>
+                )}
+
+                {/* Controls: Firecrackers launcher + Always-On Doodling indicator + Snow toggle */}
+                <div className="relative z-10 flex flex-wrap items-center gap-1.5 pt-0.5">
+                  <button
+                    type="button"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={() => triggerFirecrackers(5)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#6b122b] border border-[#f7b8cc]/35 text-[11px] font-mono text-[#faf7f8] hover:bg-[#921b3d] transition-colors cursor-pointer"
+                  >
+                    <Sparkles className="w-3 h-3 text-[#f7b8cc]" /> Firecrackers
+                  </button>
+
+                  <span
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f7b8cc] border border-[#f7b8cc] text-[#14090e] text-[11px] font-mono font-semibold"
+                    title="Cursor sparkler doodles are always active"
+                  >
+                    <PenTool className="w-3 h-3" /> Doodling ON
                   </span>
-                  <h2 className="text-sm sm:text-lg font-normal tracking-tight text-[#faf7f8]">
-                    {isNewYear
-                      ? 'Welcome to 2027 — Build Bold ✨'
-                      : 'Wishing You a Brilliant 2027 ✨'}
-                  </h2>
+
+                  <button
+                    type="button"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={() => setSnowEnabled((v) => !v)}
+                    aria-label="Toggle snowfall"
+                    title={snowEnabled ? 'Pause snowfall' : 'Resume snowfall'}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border text-[11px] font-mono transition-colors cursor-pointer ${
+                      snowEnabled
+                        ? 'border-[#f7b8cc]/35 text-[#f7b8cc] bg-white/[0.04]'
+                        : 'border-white/15 text-[#918990]'
+                    }`}
+                  >
+                    <Snowflake className="w-3 h-3" />
+                  </button>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => setManuallyDismissed(true)}
-                  aria-label="Hide New Year greeting card"
-                  className="w-7 h-7 rounded-full border border-white/15 flex items-center justify-center text-[#918990] hover:text-[#faf7f8] hover:border-[#f7b8cc] transition-colors shrink-0"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-
-              {/* Countdown before Jan 1, or festive note */}
-              {!isNewYear ? (
-                <div className="relative z-10 grid grid-cols-4 gap-1.5 text-center font-mono">
-                  {[
-                    { v: countdown.d, l: 'DAYS' },
-                    { v: countdown.h, l: 'HRS' },
-                    { v: countdown.m, l: 'MIN' },
-                    { v: countdown.sec, l: 'SEC' },
-                  ].map((item) => (
-                    <div
-                      key={item.l}
-                      className="rounded-xl border border-white/10 bg-white/[0.04] py-1 sm:py-1.5"
-                    >
-                      <p className="text-xs sm:text-sm font-semibold text-[#faf7f8] tabular-nums">
-                        {item.v}
-                      </p>
-                      <p className="text-[8.5px] text-[#918990] tracking-wider">{item.l}</p>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="relative z-10 text-xs text-[#918990] leading-relaxed">
-                  Cheers to fearless engineering, clean launches &amp; new milestones together in 2027.
-                </p>
-              )}
-
-              {/* Controls: Firecrackers launcher + Always-On Doodling indicator + Snow toggle */}
-              <div className="relative z-10 flex flex-wrap items-center gap-1.5 pt-0.5">
-                <button
-                  type="button"
-                  onClick={() => triggerFirecrackers(5)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#6b122b] border border-[#f7b8cc]/35 text-[11px] font-mono text-[#faf7f8] hover:bg-[#921b3d] transition-colors"
-                >
-                  <Sparkles className="w-3 h-3 text-[#f7b8cc]" /> Firecrackers
-                </button>
-
-                <span
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f7b8cc] border border-[#f7b8cc] text-[#14090e] text-[11px] font-mono font-semibold"
-                  title="Cursor sparkler doodles are always active"
-                >
-                  <PenTool className="w-3 h-3" /> Doodling ON
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => setSnowEnabled((v) => !v)}
-                  aria-label="Toggle snowfall"
-                  title={snowEnabled ? 'Pause snowfall' : 'Resume snowfall'}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border text-[11px] font-mono transition-colors ${
-                    snowEnabled
-                      ? 'border-[#f7b8cc]/35 text-[#f7b8cc] bg-white/[0.04]'
-                      : 'border-white/15 text-[#918990]'
-                  }`}
-                >
-                  <Snowflake className="w-3 h-3" />
-                </button>
-              </div>
-            </motion.aside>
-          </div>
-        )}
-      </AnimatePresence>
+              </motion.aside>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </>
   );
 }

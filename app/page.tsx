@@ -16,7 +16,7 @@ import {
   TECH_MARQUEE_ROW_2,
 } from '@/lib/portfolio-data';
 import type { ProjectItem } from '@/lib/types';
-import { BrandLogo, BuilderScript, PlaymakerArrow } from './components/TechLogos';
+import { BrandLogo, PlaymakerArrow } from './components/TechLogos';
 import { ProjectVisualCanvas } from './components/ProjectVisuals';
 import ProjectModal from './components/ProjectModal';
 import KineticWordmark from './components/KineticWordmark';
@@ -125,22 +125,12 @@ export default function HomePage() {
             <KineticWordmark />
           </div>
 
-          {/* Geometric stamp lockup */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.18, duration: 0.6 }}
-            className="mt-4 sm:mt-6"
-          >
-            <BuilderScript />
-          </motion.div>
-
           {/* EST — 2027 + Crisp CTA strip */}
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.28, duration: 0.55 }}
-            className="mt-5 flex flex-col items-center gap-6"
+            transition={{ delay: 0.22, duration: 0.55 }}
+            className="mt-6 sm:mt-8 flex flex-col items-center gap-6"
           >
             <p className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.28em] text-[var(--pm-muted)]">
               {PROFILE.established} • WEB • CLOUD • WEB3 • AR
